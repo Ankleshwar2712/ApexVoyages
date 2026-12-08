@@ -7,8 +7,19 @@
   "use strict";
 
   // ------------------------------------------------------------------------
-  // 1. Dataset, Currency Rates & Storage Keys
+  // 1. Dataset, Currency Rates, MakeMyTrip Affiliate Links & Storage Keys
   // ------------------------------------------------------------------------
+  const MAKEMYTRIP_AFFILIATE_LINK = "https://bitli.in/D61BbJr";
+  const MAKEMYTRIP_FALLBACK_LINK = "https://www.makemytrip.com/";
+
+  function getMakeMyTripBookingUrl() {
+    const configured = typeof MAKEMYTRIP_AFFILIATE_LINK === "string" ? MAKEMYTRIP_AFFILIATE_LINK.trim() : "";
+    if (!configured || /placeholder|your_|paste_/i.test(configured) || !/^https?:\/\//i.test(configured)) {
+      return MAKEMYTRIP_FALLBACK_LINK;
+    }
+    return configured;
+  }
+
   const DESTINATIONS = Array.isArray(window.INDIA_DESTINATIONS) ? window.INDIA_DESTINATIONS : [];
 
   const REGION_ORDER = ["North", "South", "West", "Central", "East", "Northeast"];
@@ -73,6 +84,8 @@
     userCoords: null,
     userLocationLabel: "",
     calcOriginOverride: false,
+    customOriginHub: null,
+    bookingFromEdited: false,
     currentUser: null,
     resultsVisible: false
   };
@@ -92,6 +105,16 @@
     mobileMenuBtn: document.getElementById("mobile-menu-btn"),
     mobileDrawer: document.getElementById("mobile-drawer"),
     heroSection: document.getElementById("hero-section"),
+    busBookingForm: document.getElementById("bus-booking-form"),
+    bookingFromInput: document.getElementById("booking-from-input"),
+    bookingFromDatalist: document.getElementById("booking-from-datalist"),
+    bookingToInput: document.getElementById("booking-to-input"),
+    bookingToDatalist: document.getElementById("booking-to-datalist"),
+    bookingSwapBtn: document.getElementById("booking-swap-btn"),
+    bookingDateInput: document.getElementById("booking-date-input"),
+    openPlannerBtn: document.getElementById("open-planner-btn"),
+    calculatorSection: document.getElementById("calculator"),
+    backToBookingBtn: document.getElementById("back-to-booking-btn"),
     destinationsSection: document.getElementById("destinations"),
     heroSearchForm: document.getElementById("hero-search-form"),
     heroSearchInput: document.getElementById("hero-search-input"),
@@ -168,6 +191,9 @@
     itineraryCostStrip: document.getElementById("itinerary-cost-strip"),
     itineraryCountBadge: document.getElementById("itinerary-count-badge"),
     itineraryList: document.getElementById("itinerary-list"),
+    itinerarySaveBtn: document.getElementById("itinerary-save-btn"),
+    itineraryCopyBtn: document.getElementById("itinerary-copy-btn"),
+    itineraryMmtBottomBtn: document.getElementById("itinerary-mmt-bottom-btn"),
     copyItineraryBtn: document.getElementById("copy-itinerary-btn"),
     printItineraryBtn: document.getElementById("print-itinerary-btn"),
     saveItineraryBtn: document.getElementById("save-itinerary-btn"),
@@ -464,6 +490,7 @@
     }
 
     populateCalculatorOrigins();
+    syncBookingOriginWithLocation();
     renderDestinations();
     updateCalculatorOutput();
     if (sourceNote) {
@@ -1002,7 +1029,7 @@
 
     updateCalculatorOutput();
     closeSavedDrawer();
-    document.getElementById("calculator").scrollIntoView({ behavior: "smooth" });
+    setPlannerVisibility(true, { scroll: true, syncFromBooking: false });
     showToast(`Loaded ${trip.destName} (${trip.days} Days) into planner.`);
   }
 
@@ -1423,6 +1450,12 @@
       );
     }
 
+    if (state.customOriginHub) {
+      options.push(
+        `<option value="__custom__">${state.customOriginHub.label}</option>`
+      );
+    }
+
     options.push(
       `<optgroup label="Major Indian Starting Cities">${STARTING_HUBS.map(
         (hub) => `<option value="${hub.label}">${hub.label}</option>`
@@ -1453,6 +1486,16 @@
         shortName: (state.userLocationLabel || "Your City").split(",")[0].trim(),
         lat: state.userCoords.lat,
         lon: state.userCoords.lon
+      };
+    }
+
+    if (val === "__custom__" && state.customOriginHub) {
+      return {
+        value: "__custom__",
+        label: state.customOriginHub.label,
+        shortName: state.customOriginHub.label.split(",")[0].trim(),
+        lat: state.customOriginHub.lat,
+        lon: state.customOriginHub.lon
       };
     }
 
@@ -1760,12 +1803,19 @@
       })
       .join("");
 
+    const mmtUrl = getMakeMyTripBookingUrl();
+    if (els.itineraryMmtBottomBtn) {
+      els.itineraryMmtBottomBtn.href = mmtUrl;
+    }
+
+    const routePairText = `${origin.shortName} &rarr; ${dest.name}`;
     const breakdownItems = [
       {
         key: "Round-Trip Transit Cost",
         sub: `${modeNames[travelMode]} • ${formatINR(selectedTransit.perPerson)}/pp`,
         amount: roundTripTransitTotal,
-        color: "var(--chart-transit)"
+        color: "var(--chart-transit)",
+        isTransit: true
       },
       {
         key: "Stay & Meals",
@@ -1783,14 +1833,47 @@
         key: "Grand Total",
         sub: `${formatINR(perPerson)} per person`,
         amount: grandTotal,
-        color: "var(--chart-food)"
+        color: "var(--chart-food)",
+        isTotal: true
       }
     ];
 
     els.breakdownGrid.innerHTML = breakdownItems
-      .map(
-        (c) => `
-          <div class="breakdown-item">
+      .map((c) => {
+        if (c.isTransit) {
+          return `
+            <div class="breakdown-item breakdown-item--transit">
+              <div class="breakdown-transit-main">
+                <div class="breakdown-meta">
+                  <span class="breakdown-label">
+                    <span class="swatch" style="background:${c.color}"></span>
+                    ${c.key}
+                  </span>
+                  <span class="breakdown-sub">${c.sub}</span>
+                </div>
+                <span class="breakdown-amount">${formatINR(c.amount)}</span>
+              </div>
+              <div class="mmt-inline-partner">
+                <div class="mmt-partner-meta">
+                  <span class="mmt-route-chip">${routePairText}</span>
+                  <small class="mmt-partner-note">Official MakeMyTrip partner &bull; No extra cost</small>
+                </div>
+                <a
+                  id="budget-mmt-btn"
+                  href="${mmtUrl}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn-sm mmt-cta-btn"
+                >
+                  Book via MakeMyTrip &rarr;
+                </a>
+              </div>
+            </div>
+          `;
+        }
+        const totalClass = c.isTotal ? " breakdown-item--total" : "";
+        return `
+          <div class="breakdown-item${totalClass}">
             <div class="breakdown-meta">
               <span class="breakdown-label">
                 <span class="swatch" style="background:${c.color}"></span>
@@ -1800,8 +1883,8 @@
             </div>
             <span class="breakdown-amount">${formatINR(c.amount)}</span>
           </div>
-        `
-      )
+        `;
+      })
       .join("");
 
     const crowd = getCrowdMeta(dest.crowdPercent);
@@ -1872,6 +1955,27 @@
               <div class="day-slot"><strong>Afternoon:</strong> ${day.afternoon}</div>
               <div class="day-slot"><strong>Evening:</strong> ${day.evening}</div>
             </div>
+            ${
+              day.dayNumber === 1
+                ? `
+              <div class="day-transit-partner">
+                <div class="mmt-partner-meta">
+                  <span class="mmt-route-chip">${routePairText} (${routeKm.toLocaleString("en-IN")} km)</span>
+                  <small class="mmt-partner-note">Official MakeMyTrip partner &bull; No extra cost</small>
+                </div>
+                <a
+                  id="itinerary-day1-mmt-btn"
+                  href="${mmtUrl}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn-sm mmt-cta-btn"
+                >
+                  Book via MakeMyTrip &rarr;
+                </a>
+              </div>
+            `
+                : ""
+            }
             <p class="day-tip">${day.tip}</p>
           </article>
         `
@@ -2174,8 +2278,7 @@
 
   function selectDestinationInCalculator(destId) {
     els.calcDest.value = destId;
-    updateCalculatorOutput();
-    document.getElementById("calculator").scrollIntoView({ behavior: "smooth" });
+    setPlannerVisibility(true, { scroll: true, syncFromBooking: false });
     showToast(`Loaded ${els.calcDest.options[els.calcDest.selectedIndex].text.split(",")[0]} into the INR planner.`);
   }
 
@@ -2233,6 +2336,89 @@
         setMobileMenu(false);
       }
     });
+
+    // Navbar "Plan Trip / INR Budget & Itinerary" links reveal planner cleanly
+    document.querySelectorAll('a[href="#calculator"]').forEach((link) => {
+      link.addEventListener("click", (e) => {
+        e.preventDefault();
+        setMobileMenu(false);
+        setPlannerVisibility(true, { scroll: true, syncFromBooking: true });
+      });
+    });
+
+    // Direct MakeMyTrip Ticket Booking Widget
+    if (els.bookingFromInput) {
+      els.bookingFromInput.addEventListener("input", () => {
+        state.bookingFromEdited = els.bookingFromInput.value.trim().length > 0;
+      });
+    }
+
+    if (els.bookingSwapBtn) {
+      els.bookingSwapBtn.addEventListener("click", () => {
+        if (!els.bookingFromInput || !els.bookingToInput) return;
+        const fromVal = els.bookingFromInput.value;
+        els.bookingFromInput.value = els.bookingToInput.value;
+        els.bookingToInput.value = fromVal;
+        state.bookingFromEdited = els.bookingFromInput.value.trim().length > 0;
+      });
+    }
+
+    if (els.busBookingForm) {
+      els.busBookingForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const fromVal = (els.bookingFromInput ? els.bookingFromInput.value : "").trim();
+        const toVal = (els.bookingToInput ? els.bookingToInput.value : "").trim();
+        const dateVal = els.bookingDateInput ? els.bookingDateInput.value : "";
+
+        if (!fromVal) {
+          showToast("Please select or enter your Starting From city.");
+          if (els.bookingFromInput) els.bookingFromInput.focus();
+          return;
+        }
+        if (!toVal) {
+          showToast("Please select or enter a Destination city.");
+          if (els.bookingToInput) els.bookingToInput.focus();
+          return;
+        }
+
+        let formattedDate = "your selected date";
+        if (dateVal) {
+          const parsedDate = new Date(`${dateVal}T00:00:00`);
+          if (!Number.isNaN(parsedDate.getTime())) {
+            formattedDate = parsedDate.toLocaleDateString("en-IN", {
+              day: "2-digit",
+              month: "short",
+              year: "numeric"
+            });
+          }
+        }
+
+        const shortFrom = fromVal.split(",")[0].trim();
+        const shortTo = toVal.split(",")[0].trim();
+        showToast(`Opening MakeMyTrip for ${shortFrom} → ${shortTo} on ${formattedDate}...`);
+
+        const externalUrl = getMakeMyTripBookingUrl();
+        const anchor = document.createElement("a");
+        anchor.href = externalUrl;
+        anchor.target = "_blank";
+        anchor.rel = "noopener noreferrer";
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+      });
+    }
+
+    if (els.openPlannerBtn) {
+      els.openPlannerBtn.addEventListener("click", () => {
+        setPlannerVisibility(true, { scroll: true, syncFromBooking: true });
+      });
+    }
+
+    if (els.backToBookingBtn) {
+      els.backToBookingBtn.addEventListener("click", () => {
+        setPlannerVisibility(false, { scroll: true });
+      });
+    }
 
     // Navbar "Destinations" links reveal all 51 cards cleanly
     document.querySelectorAll('a[href="#destinations"]').forEach((link) => {
@@ -2404,15 +2590,21 @@
     });
 
     // Save, Copy & Print itinerary
-    els.saveItineraryBtn.addEventListener("click", saveCurrentItinerary);
-
-    els.copyItineraryBtn.addEventListener("click", async () => {
+    async function copyGeneratedPlan() {
       try {
         await navigator.clipboard.writeText(lastGeneratedPlanText);
         showToast("Itinerary copied to clipboard!");
       } catch {
         showToast("Copy unavailable in this context—use Print / PDF.");
       }
+    }
+
+    [els.saveItineraryBtn, els.itinerarySaveBtn].forEach((btn) => {
+      if (btn) btn.addEventListener("click", saveCurrentItinerary);
+    });
+
+    [els.copyItineraryBtn, els.itineraryCopyBtn].forEach((btn) => {
+      if (btn) btn.addEventListener("click", copyGeneratedPlan);
     });
 
     els.printItineraryBtn.addEventListener("click", () => {
@@ -2573,6 +2765,156 @@
     });
   }
 
+  function formatLocalDateISO(date) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, "0");
+    const d = String(date.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  }
+
+  function populateBookingDatalists() {
+    const seenFrom = new Set();
+    const fromOptions = [];
+    const addFromCity = (label) => {
+      const clean = (label || "").trim();
+      if (!clean || seenFrom.has(clean.toLowerCase())) return;
+      seenFrom.add(clean.toLowerCase());
+      fromOptions.push(`<option value="${clean}"></option>`);
+    };
+
+    if (state.userLocationLabel) {
+      addFromCity(state.userLocationLabel);
+    }
+    STARTING_HUBS.forEach((hub) => addFromCity(hub.label));
+    DESTINATIONS.forEach((dest) => addFromCity(`${dest.name}, ${dest.state}`));
+
+    if (els.bookingFromDatalist) {
+      els.bookingFromDatalist.innerHTML = fromOptions.join("");
+    }
+
+    const seenTo = new Set();
+    const toOptions = [];
+    const addToCity = (label) => {
+      const clean = (label || "").trim();
+      if (!clean || seenTo.has(clean.toLowerCase())) return;
+      seenTo.add(clean.toLowerCase());
+      toOptions.push(`<option value="${clean}"></option>`);
+    };
+
+    DESTINATIONS.forEach((dest) => addToCity(`${dest.name}, ${dest.state}`));
+    STARTING_HUBS.forEach((hub) => addToCity(hub.label));
+
+    if (els.bookingToDatalist) {
+      els.bookingToDatalist.innerHTML = toOptions.join("");
+    }
+  }
+
+  function syncBookingOriginWithLocation() {
+    populateBookingDatalists();
+    if (!els.bookingFromInput) return;
+    if (!state.bookingFromEdited) {
+      els.bookingFromInput.value = state.userLocationLabel || STARTING_HUBS[0].label;
+    }
+  }
+
+  function initBookingWidget() {
+    populateBookingDatalists();
+    if (els.bookingFromInput && !els.bookingFromInput.value.trim()) {
+      els.bookingFromInput.value = state.userLocationLabel || STARTING_HUBS[0].label;
+    }
+    if (els.bookingDateInput) {
+      const today = new Date();
+      const tomorrow = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
+      els.bookingDateInput.min = formatLocalDateISO(today);
+      if (!els.bookingDateInput.value) {
+        els.bookingDateInput.value = formatLocalDateISO(tomorrow);
+      }
+    }
+  }
+
+  function syncBookingFieldsToCalculator() {
+    const rawFrom = (els.bookingFromInput ? els.bookingFromInput.value : "").trim();
+    const rawTo = (els.bookingToInput ? els.bookingToInput.value : "").trim();
+
+    if (rawFrom && els.calcOrigin) {
+      const fromLower = rawFrom.toLowerCase();
+      const fromShort = rawFrom.split(",")[0].trim().toLowerCase();
+
+      if (
+        state.userLocationLabel &&
+        state.userCoords &&
+        (state.userLocationLabel.toLowerCase() === fromLower ||
+          state.userLocationLabel.split(",")[0].trim().toLowerCase() === fromShort)
+      ) {
+        if ([...els.calcOrigin.options].some((o) => o.value === "__detected__")) {
+          els.calcOrigin.value = "__detected__";
+          state.calcOriginOverride = false;
+        }
+      } else {
+        const hubMatch =
+          STARTING_HUBS.find((h) => h.label.toLowerCase() === fromLower) ||
+          STARTING_HUBS.find((h) => h.label.split(",")[0].trim().toLowerCase() === fromShort) ||
+          STARTING_HUBS.find((h) => h.label.toLowerCase().includes(fromShort));
+
+        if (hubMatch) {
+          els.calcOrigin.value = hubMatch.label;
+          state.calcOriginOverride = true;
+        } else {
+          const destAsOrigin = DESTINATIONS.find(
+            (d) =>
+              `${d.name}, ${d.state}`.toLowerCase() === fromLower ||
+              d.name.toLowerCase() === fromShort
+          );
+          if (destAsOrigin && typeof destAsOrigin.lat === "number" && typeof destAsOrigin.lon === "number") {
+            state.customOriginHub = {
+              label: `${destAsOrigin.name}, ${destAsOrigin.state}`,
+              lat: destAsOrigin.lat,
+              lon: destAsOrigin.lon
+            };
+            state.calcOriginOverride = true;
+            populateCalculatorOrigins();
+            els.calcOrigin.value = "__custom__";
+          }
+        }
+      }
+    }
+
+    if (rawTo && els.calcDest) {
+      const toLower = rawTo.toLowerCase();
+      const toShort = rawTo.split(",")[0].trim().toLowerCase();
+      const destMatch =
+        DESTINATIONS.find((d) => `${d.name}, ${d.state}`.toLowerCase() === toLower) ||
+        DESTINATIONS.find((d) => d.name.toLowerCase() === toLower || d.name.toLowerCase() === toShort) ||
+        DESTINATIONS.find(
+          (d) => d.name.toLowerCase().includes(toShort) || d.state.toLowerCase() === toShort
+        );
+
+      if (destMatch) {
+        els.calcDest.value = destMatch.id;
+      }
+    }
+  }
+
+  function setPlannerVisibility(visible, { scroll = true, syncFromBooking = false } = {}) {
+    if (!els.calculatorSection) return;
+    const isOpen = Boolean(visible);
+
+    if (isOpen && syncFromBooking) {
+      syncBookingFieldsToCalculator();
+    }
+
+    els.calculatorSection.hidden = !isOpen;
+
+    if (isOpen) {
+      updateCalculatorOutput();
+      if (scroll) {
+        els.calculatorSection.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    } else if (scroll) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }
+
   function init() {
     initTheme();
     loadSavedData();
@@ -2580,6 +2922,7 @@
     populateRegionStateFilter();
     populateCalculatorOrigins();
     populateCalculatorDestinations();
+    initBookingWidget();
     updateTelemetrySummary();
     renderDestinations();
     updateCalculatorOutput();
@@ -2587,6 +2930,7 @@
     setSectionExpanded(els.budgetTierCompactCard, els.budgetTierExpandedPanel, false);
     setSectionExpanded(els.budgetCompactCard, els.budgetExpandedPanel, false);
     setSectionExpanded(els.itineraryCompactCard, els.itineraryExpandedPanel, false);
+    setPlannerVisibility(false, { scroll: false });
     bindEvents();
     restoreOrDetectLocation();
     maybeShowWelcomeModal();

@@ -210,7 +210,7 @@
       </div>
     </div>
 
-    <!-- Hero Section with Minimal Search-First Experience -->
+    <!-- Hero Section with Direct Ticket Booking Widget (MakeMyTrip) -->
     <section class="hero hero-minimal" id="hero-section">
       <div class="hero-backdrop" aria-hidden="true">
         <div class="hero-glow hero-glow-1"></div>
@@ -218,22 +218,103 @@
         <div class="hero-grid-pattern"></div>
       </div>
 
-      <div class="container hero-layout hero-centered">
+      <div class="container hero-layout hero-centered hero-booking-wrap">
         <div class="hero-content">
           <div class="hero-pill">
             <span class="pulse-dot" aria-hidden="true"></span>
-            <span>ApexVoyages &bull; Smart &amp; Sustainable India Explorer</span>
+            <span>ApexVoyages &bull; MakeMyTrip Booking Partner &amp; India Planner</span>
           </div>
 
           <h1 class="hero-title">
-            Travel India smarter, <span class="text-gradient">lighter &amp; crowd-free.</span>
+            Book Intercity Buses &amp; <span class="text-gradient">Smart India Trips</span>
           </h1>
 
           <p class="hero-subtitle">
-            Search 51 curated Indian destinations for live crowd levels, eco-ratings, and distance-based INR (&#8377;) trip budgets.
+            Book Buses, Trains &amp; Flights across India via MakeMyTrip
           </p>
 
-          <!-- Destination Search Form -->
+          <!-- Primary Dark Glassmorphic MakeMyTrip Booking Card -->
+          <div class="bus-booking-card" id="bus-booking-card">
+            <form id="bus-booking-form" class="bus-booking-form" novalidate aria-label="Direct ticket booking via MakeMyTrip">
+              <div class="booking-fields-row">
+                <div class="booking-field">
+                  <label for="booking-from-input">Starting From</label>
+                  <div class="booking-input-wrap">
+                    <input
+                      id="booking-from-input"
+                      type="text"
+                      list="booking-from-datalist"
+                      placeholder="e.g., New Delhi, Noida, Mumbai..."
+                      autocomplete="off"
+                      required
+                    />
+                    <datalist id="booking-from-datalist"></datalist>
+                  </div>
+                </div>
+
+                <button
+                  id="booking-swap-btn"
+                  type="button"
+                  class="booking-swap-btn"
+                  aria-label="Swap Starting From and Destination cities"
+                  title="Swap cities"
+                >
+                  <span aria-hidden="true">&#8644;</span>
+                </button>
+
+                <div class="booking-field">
+                  <label for="booking-to-input">Destination</label>
+                  <div class="booking-input-wrap">
+                    <input
+                      id="booking-to-input"
+                      type="text"
+                      list="booking-to-datalist"
+                      placeholder="Where to? (e.g., Jaipur, Munnar, Goa...)"
+                      autocomplete="off"
+                      required
+                    />
+                    <datalist id="booking-to-datalist"></datalist>
+                  </div>
+                </div>
+
+                <div class="booking-field booking-field--date">
+                  <label for="booking-date-input">Journey Date</label>
+                  <div class="booking-input-wrap">
+                    <input id="booking-date-input" type="date" required />
+                  </div>
+                </div>
+              </div>
+
+              <div class="booking-submit-row">
+                <div class="booking-trust-note">
+                  <span class="booking-partner-dot" aria-hidden="true"></span>
+                  <span>Official MakeMyTrip partner &bull; No extra cost</span>
+                </div>
+                <button id="booking-mmt-submit" type="submit" class="btn booking-primary-cta">
+                  Book Tickets on MakeMyTrip &rarr;
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Secondary Toggle Card for Hidden Budget & Itinerary Builder -->
+          <div class="planner-toggle-card" id="open-planner-card">
+            <div class="planner-toggle-copy">
+              <span class="planner-toggle-eyebrow">Full Trip Cost &amp; Schedule</span>
+              <p>Want a full trip cost &amp; day-by-day plan?</p>
+            </div>
+            <button id="open-planner-btn" type="button" class="btn btn-sm planner-toggle-btn">
+              Open Trip Budget &amp; Day-Wise Itinerary &rarr;
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Destinations & Live Crowd / Eco Section (Hidden until Search or Filter interaction) -->
+    <section id="destinations" class="section destinations-section" hidden>
+      <div class="container">
+        <div class="destinations-search-shell">
           <form id="hero-search-form" class="hero-search" role="search" aria-label="Search destinations">
             <div class="search-input-wrap">
               <svg class="search-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -260,7 +341,6 @@
             <button type="submit" class="btn btn-primary search-submit">Explore Places</button>
           </form>
 
-          <!-- Quick Pick Trending Now Pills -->
           <div class="quick-chips" aria-label="Popular destination shortcuts">
             <span class="quick-label">Trending now:</span>
             <button type="button" class="chip-btn" data-quick-search="Agra">Taj Mahal</button>
@@ -271,7 +351,6 @@
             <button type="button" class="chip-btn" data-quick-search="Cherrapunji">Cherrapunji</button>
           </div>
 
-          <!-- Compact Category Pills (Always visible on Home View) -->
           <div class="hero-categories" aria-label="Browse by category">
             <span class="quick-label">Categories:</span>
             <div class="filter-pills" role="group" aria-label="Filter by category">
@@ -285,12 +364,6 @@
             </div>
           </div>
         </div>
-      </div>
-    </section>
-
-    <!-- Destinations & Live Crowd / Eco Section (Hidden until Search or Filter interaction) -->
-    <section id="destinations" class="section destinations-section" hidden>
-      <div class="container">
         <div class="results-top-bar">
           <div>
             <span class="eyebrow" id="results-eyebrow">Search &amp; Filter Results</span>
@@ -367,9 +440,15 @@
       </div>
     </section>
 
-    <!-- Interactive Trip & Budget Calculator in INR -->
-    <section id="calculator" class="section calculator-section">
+    <!-- Interactive Trip & Budget Calculator in INR (Hidden by default on home screen) -->
+    <section id="calculator" class="section calculator-section" hidden>
       <div class="container">
+        <div class="planner-back-bar">
+          <button id="back-to-booking-btn" type="button" class="btn btn-secondary btn-sm planner-back-btn">
+            &larr; Back to Ticket Booking
+          </button>
+        </div>
+
         <div class="section-header">
           <div>
             <span class="eyebrow">INR (&#8377;) Smart Planner</span>
@@ -714,10 +793,23 @@
                   <!-- Populated dynamically by script.js -->
                 </div>
 
-                <div class="itinerary-footer-actions">
+                <div class="itinerary-footer-actions itinerary-action-bar">
                   <button id="itinerary-back-bottom-btn" type="button" class="btn btn-secondary btn-sm itinerary-back-btn">
                     &larr; Back
                   </button>
+                  <div class="itinerary-footer-right">
+                    <button id="itinerary-save-btn" type="button" class="btn btn-secondary btn-sm">Save Trip</button>
+                    <button id="itinerary-copy-btn" type="button" class="btn btn-secondary btn-sm">Copy Plan</button>
+                    <a
+                      id="itinerary-mmt-bottom-btn"
+                      href="https://www.makemytrip.com/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="btn btn-sm mmt-cta-btn"
+                    >
+                      Book via MakeMyTrip &rarr;
+                    </a>
+                  </div>
                 </div>
               </div>
             </div>
