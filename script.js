@@ -25,7 +25,8 @@
     theme: "apexvoyages-theme",
     favorites: "apexvoyages-favorites",
     itineraries: "apexvoyages-itineraries",
-    location: "apexvoyages-location"
+    location: "apexvoyages-location",
+    welcomeSeen: "apexvoyages-welcome-seen"
   };
 
   const STARTING_HUBS = [
@@ -71,7 +72,8 @@
     modalCurrency: "USD",
     userCoords: null,
     userLocationLabel: "",
-    calcOriginOverride: false
+    calcOriginOverride: false,
+    currentUser: null
   };
 
   const els = {
@@ -147,6 +149,24 @@
     tabCountItineraries: document.getElementById("tab-count-itineraries"),
     savedDrawerBody: document.getElementById("saved-drawer-body"),
     clearSavedBtn: document.getElementById("clear-saved-btn"),
+
+    // Auth & Welcome Modal
+    navSigninBtn: document.getElementById("nav-signin-btn"),
+    navUserChip: document.getElementById("nav-user-chip"),
+    navUserAvatar: document.getElementById("nav-user-avatar"),
+    navUserName: document.getElementById("nav-user-name"),
+    navSignoutBtn: document.getElementById("nav-signout-btn"),
+    mobileSigninBtn: document.getElementById("mobile-signin-btn"),
+    mobileUserChip: document.getElementById("mobile-user-chip"),
+    mobileUserAvatar: document.getElementById("mobile-user-avatar"),
+    mobileUserName: document.getElementById("mobile-user-name"),
+    mobileSignoutBtn: document.getElementById("mobile-signout-btn"),
+    savedScopeLabel: document.getElementById("saved-scope-label"),
+    welcomeModal: document.getElementById("welcome-modal"),
+    welcomeCloseBtn: document.getElementById("welcome-close-btn"),
+    welcomeGoogleBtn: document.getElementById("welcome-google-btn"),
+    welcomeGuestBtn: document.getElementById("welcome-guest-btn"),
+    welcomeAuthStatus: document.getElementById("welcome-auth-status"),
 
     // Modal & Toast
     modalBackdrop: document.getElementById("insight-modal"),
@@ -566,8 +586,20 @@
   }
 
   // ------------------------------------------------------------------------
-  // 4b. Saved Favorites & Itineraries (localStorage + Drawer)
+  // 4b. Saved Favorites & Itineraries (UID-Scoped localStorage + Drawer)
   // ------------------------------------------------------------------------
+  function getFavoritesStorageKey() {
+    return state.currentUser
+      ? `${STORAGE_KEYS.favorites}-${state.currentUser.uid}`
+      : `${STORAGE_KEYS.favorites}-guest`;
+  }
+
+  function getItinerariesStorageKey() {
+    return state.currentUser
+      ? `${STORAGE_KEYS.itineraries}-${state.currentUser.uid}`
+      : `${STORAGE_KEYS.itineraries}-guest`;
+  }
+
   function safeReadStorage(key, fallback) {
     try {
       const raw = localStorage.getItem(key);
@@ -579,24 +611,170 @@
     }
   }
 
+  function migrateLegacyGuestKey(legacyKey, guestKey) {
+    if (!state.currentUser && !localStorage.getItem(guestKey) && localStorage.getItem(legacyKey)) {
+      localStorage.setItem(guestKey, localStorage.getItem(legacyKey));
+    }
+  }
+
   function loadSavedData() {
+    const favKey = getFavoritesStorageKey();
+    const tripKey = getItinerariesStorageKey();
+    migrateLegacyGuestKey(STORAGE_KEYS.favorites, favKey);
+    migrateLegacyGuestKey(STORAGE_KEYS.itineraries, tripKey);
+
     const validIds = new Set(DESTINATIONS.map((d) => d.id));
-    state.favorites = safeReadStorage(STORAGE_KEYS.favorites, []).filter((id) => validIds.has(id));
-    state.savedItineraries = safeReadStorage(STORAGE_KEYS.itineraries, []).filter(
+    state.favorites = safeReadStorage(favKey, []).filter((id) => validIds.has(id));
+    state.savedItineraries = safeReadStorage(tripKey, []).filter(
       (item) => item && typeof item.id === "string" && validIds.has(item.destId)
     );
     updateSavedCountBadges();
   }
 
   function persistFavorites() {
-    localStorage.setItem(STORAGE_KEYS.favorites, JSON.stringify(state.favorites));
+    localStorage.setItem(getFavoritesStorageKey(), JSON.stringify(state.favorites));
     updateSavedCountBadges();
   }
 
   function persistItineraries() {
-    localStorage.setItem(STORAGE_KEYS.itineraries, JSON.stringify(state.savedItineraries));
+    localStorage.setItem(getItinerariesStorageKey(), JSON.stringify(state.savedItineraries));
     updateSavedCountBadges();
   }
+
+  // ------------------------------------------------------------------------
+  // 4c. Firebase Google Authentication & Welcome Modal
+  // ------------------------------------------------------------------------
+  function buildAvatarFallback(name) {
+    const initial = ((name || "T").trim()[0] || "T").toUpperCase();
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="20" fill="#d45b27"/><text x="20" y="26" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="18" font-weight="700">${initial}</text></svg>`;
+    return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+  }
+
+  function dismissWelcomeModal() {
+    els.welcomeModal.hidden = true;
+    els.welcomeAuthStatus.hidden = true;
+    els.welcomeAuthStatus.textContent = "";
+    localStorage.setItem(STORAGE_KEYS.welcomeSeen, "1");
+  }
+
+  function maybeShowWelcomeModal() {
+    const seen = localStorage.getItem(STORAGE_KEYS.welcomeSeen) === "1";
+    if (!seen && !state.currentUser) {
+      els.welcomeModal.hidden = false;
+      els.welcomeGoogleBtn.focus();
+    }
+  }
+
+  function updateAuthUI(user) {
+    if (user && user.uid) {
+      const displayName = (user.displayName || user.email || "Google Traveler").trim();
+      const fallbackAvatar = buildAvatarFallback(displayName);
+      const avatarSrc = user.photoURL || fallbackAvatar;
+
+      state.currentUser = {
+        uid: user.uid,
+        displayName,
+        photoURL: avatarSrc
+      };
+
+      els.navSigninBtn.hidden = true;
+      els.navUserChip.hidden = false;
+      els.navUserName.textContent = displayName;
+      els.navUserAvatar.src = avatarSrc;
+      els.navUserAvatar.alt = `${displayName} profile photo`;
+      els.navUserAvatar.onerror = () => {
+        els.navUserAvatar.src = fallbackAvatar;
+      };
+
+      els.mobileSigninBtn.hidden = true;
+      els.mobileUserChip.hidden = false;
+      els.mobileUserName.textContent = displayName;
+      els.mobileUserAvatar.src = avatarSrc;
+      els.mobileUserAvatar.alt = `${displayName} profile photo`;
+      els.mobileUserAvatar.onerror = () => {
+        els.mobileUserAvatar.src = fallbackAvatar;
+      };
+
+      els.savedScopeLabel.textContent = `Signed in as ${displayName}`;
+      if (!els.welcomeModal.hidden) {
+        dismissWelcomeModal();
+      }
+    } else {
+      state.currentUser = null;
+      els.navSigninBtn.hidden = false;
+      els.navUserChip.hidden = true;
+      els.mobileSigninBtn.hidden = false;
+      els.mobileUserChip.hidden = true;
+      els.savedScopeLabel.textContent = "Guest Storage";
+    }
+
+    loadSavedData();
+    renderDestinations();
+    if (!els.savedDrawerBackdrop.hidden) {
+      renderSavedDrawer();
+    }
+  }
+
+  async function handleGoogleSignIn(fromWelcome = false) {
+    els.welcomeAuthStatus.hidden = true;
+    const bridge = window.ApexVoyagesFirebase;
+
+    if (!bridge) {
+      const msg = "Firebase Auth SDK is still loading or blocked offline. Continue as Guest or try again.";
+      if (fromWelcome) {
+        els.welcomeAuthStatus.textContent = msg;
+        els.welcomeAuthStatus.hidden = false;
+      } else {
+        showToast(msg);
+      }
+      return;
+    }
+
+    try {
+      const result = await bridge.signInWithGoogle();
+      if (result && result.user) {
+        updateAuthUI(result.user);
+        dismissWelcomeModal();
+        showToast(`Signed in as ${result.user.displayName || "Google User"}!`);
+      }
+    } catch (err) {
+      const code = err && err.code ? err.code : "";
+      let message = "Google Sign-In could not be completed.";
+      if (code === "auth/not-configured") {
+        message = "Paste your Firebase config object in index.html to enable Google Sign-In.";
+      } else if (code === "auth/popup-closed-by-user") {
+        message = "Sign-in popup was closed. You can try again or continue as guest.";
+      } else if (code === "auth/popup-blocked") {
+        message = "Popup was blocked by your browser—please allow popups for Google Sign-In.";
+      } else if (err && err.message) {
+        message = err.message;
+      }
+
+      if (fromWelcome) {
+        els.welcomeAuthStatus.textContent = message;
+        els.welcomeAuthStatus.hidden = false;
+      } else {
+        showToast(message);
+      }
+    }
+  }
+
+  async function handleSignOut() {
+    try {
+      if (window.ApexVoyagesFirebase) {
+        await window.ApexVoyagesFirebase.signOutUser();
+      }
+    } catch (err) {
+      console.warn("Sign out error:", err && err.message ? err.message : err);
+    }
+    updateAuthUI(null);
+    setMobileMenu(false);
+    showToast("Signed out. Switched to Guest storage.");
+  }
+
+  window.ApexVoyagesAuth = {
+    onAuthChange: (user) => updateAuthUI(user)
+  };
 
   function updateSavedCountBadges() {
     const favCount = state.favorites.length;
@@ -1942,6 +2120,24 @@
       }
     });
 
+    // Auth & Welcome Modal
+    els.navSigninBtn.addEventListener("click", () => handleGoogleSignIn(false));
+    els.navSignoutBtn.addEventListener("click", handleSignOut);
+    els.mobileSigninBtn.addEventListener("click", () => {
+      setMobileMenu(false);
+      handleGoogleSignIn(false);
+    });
+    els.mobileSignoutBtn.addEventListener("click", handleSignOut);
+
+    els.welcomeGoogleBtn.addEventListener("click", () => handleGoogleSignIn(true));
+    els.welcomeGuestBtn.addEventListener("click", dismissWelcomeModal);
+    els.welcomeCloseBtn.addEventListener("click", dismissWelcomeModal);
+    els.welcomeModal.addEventListener("click", (e) => {
+      if (e.target === els.welcomeModal) {
+        dismissWelcomeModal();
+      }
+    });
+
     // Modal closing
     els.modalCloseBtn.addEventListener("click", closeInsightsModal);
     els.modalBackdrop.addEventListener("click", (e) => {
@@ -1952,6 +2148,9 @@
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
+        if (!els.welcomeModal.hidden) {
+          dismissWelcomeModal();
+        }
         if (!els.locationPopover.hidden) {
           setLocationPopover(false);
         }
@@ -1980,6 +2179,7 @@
     updateCalculatorOutput();
     bindEvents();
     restoreOrDetectLocation();
+    maybeShowWelcomeModal();
   }
 
   init();
