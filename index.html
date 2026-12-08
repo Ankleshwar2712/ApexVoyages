@@ -421,70 +421,150 @@
               </div>
             </div>
 
-            <!-- Round-Trip Travel Mode Selector -->
-            <fieldset class="tier-fieldset">
-              <legend>Round-Trip Travel Mode</legend>
-              <div class="mode-grid">
-                <label class="tier-option">
-                  <input type="radio" name="travelMode" value="train" checked />
-                  <span class="mode-card" data-mode-card="train">
-                    <strong>Train / Bus</strong>
-                    <small>Rail &amp; Volvo</small>
-                    <span class="mode-smart-tag" data-smart-badge="train" hidden>Smart Pick</span>
-                  </span>
-                </label>
+            <!-- Round-Trip Travel Mode Selector (Compact by default, Expands on click) -->
+            <fieldset class="tier-fieldset dark-glass-card" id="travel-mode-section">
+              <legend class="sr-only">Round-Trip Travel Mode</legend>
 
-                <label class="tier-option">
-                  <input type="radio" name="travelMode" value="car" />
-                  <span class="mode-card" data-mode-card="car">
-                    <strong>Car / Road</strong>
-                    <small>Shared fuel/toll</small>
-                    <span class="mode-smart-tag" data-smart-badge="car" hidden>Smart Pick</span>
-                  </span>
-                </label>
-
-                <label class="tier-option">
-                  <input type="radio" name="travelMode" value="flight" />
-                  <span class="mode-card" data-mode-card="flight">
-                    <strong>Flight</strong>
-                    <small>Fastest air</small>
-                    <span class="mode-smart-tag" data-smart-badge="flight" hidden>Smart Pick</span>
-                  </span>
-                </label>
+              <div
+                id="travel-mode-compact-card"
+                class="itinerary-compact-card selector-compact-card"
+                role="button"
+                tabindex="0"
+                aria-expanded="false"
+                aria-controls="travel-mode-expanded-panel"
+              >
+                <div class="itinerary-compact-info">
+                  <div class="itinerary-compact-meta">
+                    <span class="selector-status-text" id="travel-mode-compact-status">Smart Pick Active</span>
+                  </div>
+                  <h4 id="travel-mode-compact-title">Round-Trip Travel Mode: Train / Bus &bull; &#8377;0/pp</h4>
+                  <p class="itinerary-compact-sub" id="travel-mode-compact-sub">
+                    Click to compare Train / Bus, Car / Road &amp; Flight fares
+                  </p>
+                </div>
+                <button id="travel-mode-expand-btn" type="button" class="btn btn-primary btn-sm budget-view-btn">
+                  Change &rarr;
+                </button>
               </div>
-              <p class="mode-advice-box" id="mode-smart-advice"></p>
+
+              <div id="travel-mode-expanded-panel" class="selector-expanded-panel" hidden>
+                <div class="itinerary-header">
+                  <div class="itinerary-header-left">
+                    <button id="travel-mode-back-top-btn" type="button" class="btn btn-secondary btn-sm itinerary-back-btn">
+                      &larr; Back
+                    </button>
+                    <h4 class="selector-expanded-title">Round-Trip Travel Mode</h4>
+                  </div>
+                </div>
+
+                <div class="mode-grid">
+                  <label class="tier-option">
+                    <input type="radio" name="travelMode" value="train" checked />
+                    <span class="mode-card" data-mode-card="train">
+                      <strong>Train / Bus</strong>
+                      <small>Rail &amp; Volvo</small>
+                      <span class="mode-smart-tag" data-smart-badge="train" hidden>Smart Pick</span>
+                    </span>
+                  </label>
+
+                  <label class="tier-option">
+                    <input type="radio" name="travelMode" value="car" />
+                    <span class="mode-card" data-mode-card="car">
+                      <strong>Car / Road</strong>
+                      <small>Shared fuel/toll</small>
+                      <span class="mode-smart-tag" data-smart-badge="car" hidden>Smart Pick</span>
+                    </span>
+                  </label>
+
+                  <label class="tier-option">
+                    <input type="radio" name="travelMode" value="flight" />
+                    <span class="mode-card" data-mode-card="flight">
+                      <strong>Flight</strong>
+                      <small>Fastest air</small>
+                      <span class="mode-smart-tag" data-smart-badge="flight" hidden>Smart Pick</span>
+                    </span>
+                  </label>
+                </div>
+                <p class="mode-advice-box" id="mode-smart-advice"></p>
+
+                <div class="itinerary-footer-actions">
+                  <button id="travel-mode-back-bottom-btn" type="button" class="btn btn-secondary btn-sm itinerary-back-btn">
+                    &larr; Back
+                  </button>
+                </div>
+              </div>
             </fieldset>
 
-            <!-- Budget Tier Radio Cards -->
-            <fieldset class="tier-fieldset">
-              <legend>Budget Tier (Per Person / Day Base)</legend>
-              <div class="tier-grid">
-                <label class="tier-option">
-                  <input type="radio" name="budgetTier" value="backpacker" />
-                  <span class="tier-card">
-                    <strong>Backpacker</strong>
-                    <small>Hostels, local dhabas &amp; shared buses</small>
-                    <span class="tier-tag">Value Focus</span>
-                  </span>
-                </label>
+            <!-- Budget Tier Radio Cards (Compact by default, Expands on click) -->
+            <fieldset class="tier-fieldset dark-glass-card" id="budget-tier-section">
+              <legend class="sr-only">Budget Tier (Per Person / Day Base)</legend>
 
-                <label class="tier-option">
-                  <input type="radio" name="budgetTier" value="comfort" checked />
-                  <span class="tier-card">
-                    <strong>Smart Comfort</strong>
-                    <small>Eco-boutiques, cafes &amp; EV/cab</small>
-                    <span class="tier-tag">Popular</span>
-                  </span>
-                </label>
+              <div
+                id="budget-tier-compact-card"
+                class="itinerary-compact-card selector-compact-card"
+                role="button"
+                tabindex="0"
+                aria-expanded="false"
+                aria-controls="budget-tier-expanded-panel"
+              >
+                <div class="itinerary-compact-info">
+                  <div class="itinerary-compact-meta">
+                    <span class="selector-status-text" id="budget-tier-compact-status">Popular Tier Active</span>
+                  </div>
+                  <h4 id="budget-tier-compact-title">Budget Tier: Smart Comfort (Per Person / Day Base)</h4>
+                  <p class="itinerary-compact-sub" id="budget-tier-compact-sub">
+                    Eco-boutiques, cafes &amp; EV/cab
+                  </p>
+                </div>
+                <button id="budget-tier-expand-btn" type="button" class="btn btn-primary btn-sm budget-view-btn">
+                  Change &rarr;
+                </button>
+              </div>
 
-                <label class="tier-option">
-                  <input type="radio" name="budgetTier" value="luxury" />
-                  <span class="tier-card">
-                    <strong>Heritage Luxury</strong>
-                    <small>Palace stays, curated dining &amp; private SUV</small>
-                    <span class="tier-tag">Premium</span>
-                  </span>
-                </label>
+              <div id="budget-tier-expanded-panel" class="selector-expanded-panel" hidden>
+                <div class="itinerary-header">
+                  <div class="itinerary-header-left">
+                    <button id="budget-tier-back-top-btn" type="button" class="btn btn-secondary btn-sm itinerary-back-btn">
+                      &larr; Back
+                    </button>
+                    <h4 class="selector-expanded-title">Budget Tier (Per Person / Day Base)</h4>
+                  </div>
+                </div>
+
+                <div class="tier-grid">
+                  <label class="tier-option">
+                    <input type="radio" name="budgetTier" value="backpacker" />
+                    <span class="tier-card">
+                      <strong>Backpacker</strong>
+                      <small>Hostels, local dhabas &amp; shared buses</small>
+                      <span class="tier-tag">Value Focus</span>
+                    </span>
+                  </label>
+
+                  <label class="tier-option">
+                    <input type="radio" name="budgetTier" value="comfort" checked />
+                    <span class="tier-card">
+                      <strong>Smart Comfort</strong>
+                      <small>Eco-boutiques, cafes &amp; EV/cab</small>
+                      <span class="tier-tag">Popular</span>
+                    </span>
+                  </label>
+
+                  <label class="tier-option">
+                    <input type="radio" name="budgetTier" value="luxury" />
+                    <span class="tier-card">
+                      <strong>Heritage Luxury</strong>
+                      <small>Palace stays, curated dining &amp; private SUV</small>
+                      <span class="tier-tag">Premium</span>
+                    </span>
+                  </label>
+                </div>
+
+                <div class="itinerary-footer-actions">
+                  <button id="budget-tier-back-bottom-btn" type="button" class="btn btn-secondary btn-sm itinerary-back-btn">
+                    &larr; Back
+                  </button>
+                </div>
               </div>
             </fieldset>
 
@@ -513,48 +593,132 @@
 
           <!-- Right: Live Budget Summary & Day-Wise Itinerary -->
           <div class="calc-output" aria-live="polite">
-            <!-- Budget Breakdown Card -->
-            <div class="budget-summary card-surface">
-              <div class="budget-top">
-                <div>
-                  <span class="eyebrow" id="summary-dest-tag">Jaipur &bull; 4 Days &bull; 2 Guests</span>
-                  <h3 class="budget-total" id="total-budget-display">&#8377;0</h3>
-                  <p class="budget-sub" id="per-person-display">&#8377;0 per person &bull; Smart Comfort tier</p>
+            <!-- Budget Breakdown Card (Compact by default, Expands on click) -->
+            <div class="budget-summary card-surface" id="budget-section">
+              <!-- Compact Default Card -->
+              <div
+                id="budget-compact-card"
+                class="itinerary-compact-card budget-compact-card"
+                role="button"
+                tabindex="0"
+                aria-expanded="false"
+                aria-controls="budget-expanded-panel"
+              >
+                <div class="itinerary-compact-info">
+                  <div class="itinerary-compact-meta">
+                    <span class="itinerary-compact-pill budget-compact-pill" id="budget-compact-route">Jaipur &bull; 4 Days &bull; 2 Guests</span>
+                  </div>
+                  <h3 id="budget-compact-title">Trip Budget &amp; Cost Breakdown &mdash; &#8377;0 (&#8377;0/person)</h3>
+                  <p class="itinerary-compact-sub">
+                    Click to view transit, stay, food &amp; sightseeing INR (&#8377;) split
+                  </p>
                 </div>
-                <div class="eco-impact-pill" id="eco-impact-pill">
-                  <span class="eco-leaf" aria-hidden="true">&#127807;</span>
-                  <span id="eco-impact-text">Eco Score 4.7/5</span>
-                </div>
+                <button id="budget-expand-btn" type="button" class="btn btn-primary btn-sm budget-view-btn">
+                  View Details &rarr;
+                </button>
               </div>
 
-              <!-- Starting City -> Destination Route Summary Banner -->
-              <div class="route-summary-banner" id="route-summary-banner"></div>
+              <!-- Expanded Detailed View (display: none on initial load) -->
+              <div id="budget-expanded-panel" class="budget-expanded-panel" hidden>
+                <div class="itinerary-header">
+                  <div class="itinerary-header-left">
+                    <button id="budget-back-top-btn" type="button" class="btn btn-secondary btn-sm itinerary-back-btn">
+                      &larr; Back
+                    </button>
+                    <h3>Trip Budget &amp; Cost Breakdown</h3>
+                  </div>
+                  <div class="eco-impact-pill" id="eco-impact-pill">
+                    <span class="eco-leaf" aria-hidden="true">&#127807;</span>
+                    <span id="eco-impact-text">Eco Score 4.7/5</span>
+                  </div>
+                </div>
 
-              <!-- Visual Cost Distribution Bar -->
-              <div class="stacked-bar" id="cost-stacked-bar" aria-label="Budget distribution chart"></div>
+                <div class="budget-top">
+                  <div>
+                    <span class="eyebrow" id="summary-dest-tag">Jaipur &bull; 4 Days &bull; 2 Guests</span>
+                    <h3 class="budget-total" id="total-budget-display">&#8377;0</h3>
+                    <p class="budget-sub" id="per-person-display">&#8377;0 per person &bull; Smart Comfort tier</p>
+                  </div>
+                </div>
 
-              <div class="breakdown-grid" id="breakdown-grid">
-                <!-- Populated dynamically -->
-              </div>
+                <!-- Starting City -> Destination Route Summary Banner -->
+                <div class="route-summary-banner" id="route-summary-banner"></div>
 
-              <div class="summary-toolbar">
-                <span class="crowd-note" id="calc-crowd-note"></span>
-                <div class="summary-btns">
-                  <button id="save-itinerary-btn" type="button" class="btn btn-primary btn-sm">Save Trip</button>
-                  <button id="copy-itinerary-btn" type="button" class="btn btn-secondary btn-sm">Copy Plan</button>
-                  <button id="print-itinerary-btn" type="button" class="btn btn-secondary btn-sm">Print / PDF</button>
+                <!-- Visual Cost Distribution Bar -->
+                <div class="stacked-bar" id="cost-stacked-bar" aria-label="Budget distribution chart"></div>
+
+                <div class="breakdown-grid" id="breakdown-grid">
+                  <!-- Populated dynamically -->
+                </div>
+
+                <div class="summary-toolbar">
+                  <span class="crowd-note" id="calc-crowd-note"></span>
+                  <div class="summary-btns">
+                    <button id="save-itinerary-btn" type="button" class="btn btn-primary btn-sm">Save Trip</button>
+                    <button id="copy-itinerary-btn" type="button" class="btn btn-secondary btn-sm">Copy Plan</button>
+                    <button id="print-itinerary-btn" type="button" class="btn btn-secondary btn-sm">Print / PDF</button>
+                  </div>
+                </div>
+
+                <div class="itinerary-footer-actions">
+                  <button id="budget-back-bottom-btn" type="button" class="btn btn-secondary btn-sm itinerary-back-btn">
+                    &larr; Back
+                  </button>
                 </div>
               </div>
             </div>
 
-            <!-- Day-Wise Itinerary Timeline -->
-            <div class="itinerary-wrap card-surface">
-              <div class="itinerary-header">
-                <h3>Day-Wise Smart Itinerary</h3>
-                <span class="itinerary-badge" id="itinerary-count-badge">4 Days Planned</span>
+            <!-- Day-Wise Itinerary Timeline (Compact by default, Expands on click) -->
+            <div class="itinerary-wrap card-surface" id="itinerary-section">
+              <!-- Compact Default Card -->
+              <div
+                id="itinerary-compact-card"
+                class="itinerary-compact-card"
+                role="button"
+                tabindex="0"
+                aria-expanded="false"
+                aria-controls="itinerary-expanded-panel"
+              >
+                <div class="itinerary-compact-info">
+                  <div class="itinerary-compact-meta">
+                    <span class="itinerary-compact-pill" id="itinerary-compact-badge">4 Days Planned</span>
+                    <span class="itinerary-compact-cost" id="itinerary-compact-cost"></span>
+                  </div>
+                  <h3>Day-Wise Smart Itinerary</h3>
+                  <p class="itinerary-compact-sub" id="itinerary-compact-subtitle">
+                    Click to view custom day-by-day plan &amp; INR (&#8377;) cost breakdown
+                  </p>
+                </div>
+                <button id="itinerary-expand-btn" type="button" class="btn btn-primary btn-sm itinerary-view-btn">
+                  View Details &rarr;
+                </button>
               </div>
-              <div id="itinerary-list" class="itinerary-list">
-                <!-- Populated dynamically by script.js -->
+
+              <!-- Expanded Detailed View (display: none on initial load) -->
+              <div id="itinerary-expanded-panel" class="itinerary-expanded-panel" hidden>
+                <div class="itinerary-header">
+                  <div class="itinerary-header-left">
+                    <button id="itinerary-back-top-btn" type="button" class="btn btn-secondary btn-sm itinerary-back-btn">
+                      &larr; Back
+                    </button>
+                    <h3>Day-Wise Smart Itinerary</h3>
+                  </div>
+                  <span class="itinerary-badge" id="itinerary-count-badge">4 Days Planned</span>
+                </div>
+
+                <div id="itinerary-cost-strip" class="itinerary-cost-strip">
+                  <!-- Populated dynamically by script.js -->
+                </div>
+
+                <div id="itinerary-list" class="itinerary-list">
+                  <!-- Populated dynamically by script.js -->
+                </div>
+
+                <div class="itinerary-footer-actions">
+                  <button id="itinerary-back-bottom-btn" type="button" class="btn btn-secondary btn-sm itinerary-back-btn">
+                    &larr; Back
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -673,6 +837,20 @@
       </div>
     </div>
   </div>
+
+  <!-- Floating Scroll to Top Button -->
+  <button
+    id="scroll-top-btn"
+    class="scroll-top-btn"
+    type="button"
+    aria-label="Scroll to top"
+    title="Back to top"
+  >
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <line x1="12" y1="19" x2="12" y2="5"></line>
+      <polyline points="5 12 12 5 19 12"></polyline>
+    </svg>
+  </button>
 
   <!-- Toast Notification -->
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>

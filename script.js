@@ -124,9 +124,32 @@
     travelersDisplay: document.getElementById("travelers-display"),
     modeRadios: document.querySelectorAll('input[name="travelMode"]'),
     modeSmartAdvice: document.getElementById("mode-smart-advice"),
+    travelModeCompactCard: document.getElementById("travel-mode-compact-card"),
+    travelModeCompactStatus: document.getElementById("travel-mode-compact-status"),
+    travelModeCompactTitle: document.getElementById("travel-mode-compact-title"),
+    travelModeCompactSub: document.getElementById("travel-mode-compact-sub"),
+    travelModeExpandBtn: document.getElementById("travel-mode-expand-btn"),
+    travelModeExpandedPanel: document.getElementById("travel-mode-expanded-panel"),
+    travelModeBackTopBtn: document.getElementById("travel-mode-back-top-btn"),
+    travelModeBackBottomBtn: document.getElementById("travel-mode-back-bottom-btn"),
     tierRadios: document.querySelectorAll('input[name="budgetTier"]'),
+    budgetTierCompactCard: document.getElementById("budget-tier-compact-card"),
+    budgetTierCompactStatus: document.getElementById("budget-tier-compact-status"),
+    budgetTierCompactTitle: document.getElementById("budget-tier-compact-title"),
+    budgetTierCompactSub: document.getElementById("budget-tier-compact-sub"),
+    budgetTierExpandBtn: document.getElementById("budget-tier-expand-btn"),
+    budgetTierExpandedPanel: document.getElementById("budget-tier-expanded-panel"),
+    budgetTierBackTopBtn: document.getElementById("budget-tier-back-top-btn"),
+    budgetTierBackBottomBtn: document.getElementById("budget-tier-back-bottom-btn"),
     prefEcoTransit: document.getElementById("pref-eco-transit"),
     prefOffpeak: document.getElementById("pref-offpeak"),
+    budgetCompactCard: document.getElementById("budget-compact-card"),
+    budgetCompactRoute: document.getElementById("budget-compact-route"),
+    budgetCompactTitle: document.getElementById("budget-compact-title"),
+    budgetExpandBtn: document.getElementById("budget-expand-btn"),
+    budgetExpandedPanel: document.getElementById("budget-expanded-panel"),
+    budgetBackTopBtn: document.getElementById("budget-back-top-btn"),
+    budgetBackBottomBtn: document.getElementById("budget-back-bottom-btn"),
     summaryDestTag: document.getElementById("summary-dest-tag"),
     totalBudgetDisplay: document.getElementById("total-budget-display"),
     perPersonDisplay: document.getElementById("per-person-display"),
@@ -135,6 +158,14 @@
     costStackedBar: document.getElementById("cost-stacked-bar"),
     breakdownGrid: document.getElementById("breakdown-grid"),
     calcCrowdNote: document.getElementById("calc-crowd-note"),
+    itineraryCompactCard: document.getElementById("itinerary-compact-card"),
+    itineraryCompactBadge: document.getElementById("itinerary-compact-badge"),
+    itineraryCompactCost: document.getElementById("itinerary-compact-cost"),
+    itineraryExpandBtn: document.getElementById("itinerary-expand-btn"),
+    itineraryExpandedPanel: document.getElementById("itinerary-expanded-panel"),
+    itineraryBackTopBtn: document.getElementById("itinerary-back-top-btn"),
+    itineraryBackBottomBtn: document.getElementById("itinerary-back-bottom-btn"),
+    itineraryCostStrip: document.getElementById("itinerary-cost-strip"),
     itineraryCountBadge: document.getElementById("itinerary-count-badge"),
     itineraryList: document.getElementById("itinerary-list"),
     copyItineraryBtn: document.getElementById("copy-itinerary-btn"),
@@ -180,6 +211,7 @@
     modalBackdrop: document.getElementById("insight-modal"),
     modalCloseBtn: document.getElementById("modal-close-btn"),
     modalBody: document.getElementById("modal-body"),
+    scrollTopBtn: document.getElementById("scroll-top-btn"),
     toast: document.getElementById("toast")
   };
 
@@ -1657,9 +1689,48 @@
       flight: "Flight"
     };
 
-    els.summaryDestTag.textContent = `${origin.shortName} → ${dest.name} • ${days} Days • ${travelers} ${travelers === 1 ? "Guest" : "Guests"}`;
+    const routeSummaryLabel = `${origin.shortName} → ${dest.name} • ${days} Days • ${travelers} ${travelers === 1 ? "Guest" : "Guests"}`;
+    els.summaryDestTag.textContent = routeSummaryLabel;
     els.totalBudgetDisplay.textContent = formatINR(grandTotal);
     els.perPersonDisplay.textContent = `${formatINR(perPerson)} per person • ${tierNames[tier]} • ${modeNames[travelMode]}`;
+
+    if (els.budgetCompactRoute) {
+      els.budgetCompactRoute.textContent = routeSummaryLabel;
+    }
+    if (els.budgetCompactTitle) {
+      els.budgetCompactTitle.textContent = `Trip Budget & Cost Breakdown — ${formatINR(grandTotal)} (${formatINR(perPerson)}/person)`;
+    }
+
+    if (els.travelModeCompactStatus) {
+      els.travelModeCompactStatus.textContent =
+        travelMode === travelOptions.recommended
+          ? `Smart Pick Active • ${routeKm.toLocaleString("en-IN")} km`
+          : `Selected • ${routeKm.toLocaleString("en-IN")} km`;
+    }
+    if (els.travelModeCompactTitle) {
+      els.travelModeCompactTitle.textContent = `Round-Trip Travel Mode: ${modeNames[travelMode]} • ${formatINR(selectedTransit.perPerson)}/pp`;
+    }
+    if (els.travelModeCompactSub) {
+      els.travelModeCompactSub.textContent =
+        travelMode === travelOptions.recommended
+          ? "Best value for this route — click Change → to switch mode"
+          : `Suggested: ${modeNames[travelOptions.recommended]} — click Change → to switch`;
+    }
+
+    const tierCompactMeta = {
+      backpacker: { status: "Value Focus Active", sub: "Hostels, local dhabas & shared buses" },
+      comfort: { status: "Popular Tier Active", sub: "Eco-boutiques, cafes & EV/cab" },
+      luxury: { status: "Premium Tier Active", sub: "Palace stays, curated dining & private SUV" }
+    }[tier];
+    if (els.budgetTierCompactStatus) {
+      els.budgetTierCompactStatus.textContent = tierCompactMeta.status;
+    }
+    if (els.budgetTierCompactTitle) {
+      els.budgetTierCompactTitle.textContent = `Budget Tier: ${tierNames[tier]} (Per Person / Day Base)`;
+    }
+    if (els.budgetTierCompactSub) {
+      els.budgetTierCompactSub.textContent = tierCompactMeta.sub;
+    }
 
     const effectiveEco = Math.min(5.0, dest.ecoScore + (useEcoTransit ? 0.2 : 0) + (travelMode === "train" ? 0.1 : 0)).toFixed(1);
     els.ecoImpactText.textContent = useEcoTransit
@@ -1735,7 +1806,50 @@
 
     const crowd = getCrowdMeta(dest.crowdPercent);
     els.calcCrowdNote.textContent = `Live Crowd in ${dest.name}: ${crowd.label} (${dest.crowdPercent}%) • Best window ${dest.quietWindow}`;
-    els.itineraryCountBadge.textContent = `${days} Days Planned`;
+    const daysPlannedLabel = `${days} Days Planned`;
+    els.itineraryCountBadge.textContent = daysPlannedLabel;
+
+    if (els.itineraryCompactBadge) {
+      els.itineraryCompactBadge.textContent = daysPlannedLabel;
+    }
+    if (els.itineraryCompactCost) {
+      els.itineraryCompactCost.textContent = `${origin.shortName} → ${dest.name} (${routeKm.toLocaleString("en-IN")} km) • ${formatINR(grandTotal)}`;
+    }
+    if (els.itineraryCostStrip) {
+      const costStripItems = [
+        {
+          label: "Route & Distance",
+          value: `${origin.shortName} → ${dest.name} (${routeKm.toLocaleString("en-IN")} km)`
+        },
+        {
+          label: `Round-Trip ${modeNames[travelMode]}`,
+          value: `${formatINR(roundTripTransitTotal)} (${formatINR(selectedTransit.perPerson)}/pp)`
+        },
+        {
+          label: "Stay & Meals",
+          value: `${formatINR(stayAndMealsTotal)} (${days}d × ${travelers}g)`
+        },
+        {
+          label: "Sightseeing & Entry",
+          value: formatINR(localSightseeingTotal)
+        },
+        {
+          label: "Grand Total (INR)",
+          value: `${formatINR(grandTotal)} (${formatINR(perPerson)}/pp)`
+        }
+      ];
+
+      els.itineraryCostStrip.innerHTML = costStripItems
+        .map(
+          (item) => `
+            <div class="cost-strip-item">
+              <small>${item.label}</small>
+              <strong>${item.value}</strong>
+            </div>
+          `
+        )
+        .join("");
+    }
 
     const dayPlans = [];
     for (let i = 0; i < days; i++) {
@@ -2254,8 +2368,39 @@
     els.calcForm.addEventListener("submit", (e) => {
       e.preventDefault();
       updateCalculatorOutput();
-      document.getElementById("itinerary-list").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      setSectionExpanded(els.itineraryCompactCard, els.itineraryExpandedPanel, true);
+      if (els.itineraryExpandedPanel) {
+        els.itineraryExpandedPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
       showToast("Custom INR itinerary updated.");
+    });
+
+    bindCollapsiblePanel({
+      compactCard: els.travelModeCompactCard,
+      expandBtn: els.travelModeExpandBtn,
+      expandedPanel: els.travelModeExpandedPanel,
+      backBtns: [els.travelModeBackTopBtn, els.travelModeBackBottomBtn]
+    });
+
+    bindCollapsiblePanel({
+      compactCard: els.budgetTierCompactCard,
+      expandBtn: els.budgetTierExpandBtn,
+      expandedPanel: els.budgetTierExpandedPanel,
+      backBtns: [els.budgetTierBackTopBtn, els.budgetTierBackBottomBtn]
+    });
+
+    bindCollapsiblePanel({
+      compactCard: els.budgetCompactCard,
+      expandBtn: els.budgetExpandBtn,
+      expandedPanel: els.budgetExpandedPanel,
+      backBtns: [els.budgetBackTopBtn, els.budgetBackBottomBtn]
+    });
+
+    bindCollapsiblePanel({
+      compactCard: els.itineraryCompactCard,
+      expandBtn: els.itineraryExpandBtn,
+      expandedPanel: els.itineraryExpandedPanel,
+      backBtns: [els.itineraryBackTopBtn, els.itineraryBackBottomBtn]
     });
 
     // Save, Copy & Print itinerary
@@ -2343,6 +2488,21 @@
       }
     });
 
+    // Scroll to Top floating button
+    function updateScrollTopBtn() {
+      if (!els.scrollTopBtn) return;
+      els.scrollTopBtn.classList.toggle("is-visible", window.scrollY > 300);
+    }
+
+    window.addEventListener("scroll", updateScrollTopBtn, { passive: true });
+    updateScrollTopBtn();
+
+    if (els.scrollTopBtn) {
+      els.scrollTopBtn.addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
+
     // Modal closing
     els.modalCloseBtn.addEventListener("click", closeInsightsModal);
     els.modalBackdrop.addEventListener("click", (e) => {
@@ -2372,6 +2532,47 @@
     });
   }
 
+  function setSectionExpanded(compactCard, expandedPanel, expanded, { scrollBack = false } = {}) {
+    if (!expandedPanel || !compactCard) return;
+    const isExpanded = Boolean(expanded);
+    expandedPanel.hidden = !isExpanded;
+    compactCard.hidden = isExpanded;
+    compactCard.setAttribute("aria-expanded", String(isExpanded));
+
+    if (!isExpanded && scrollBack) {
+      compactCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }
+
+  function bindCollapsiblePanel({ compactCard, expandBtn, expandedPanel, backBtns = [] }) {
+    if (compactCard) {
+      compactCard.addEventListener("click", () => {
+        setSectionExpanded(compactCard, expandedPanel, true);
+      });
+      compactCard.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          setSectionExpanded(compactCard, expandedPanel, true);
+        }
+      });
+    }
+
+    if (expandBtn) {
+      expandBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        setSectionExpanded(compactCard, expandedPanel, true);
+      });
+    }
+
+    backBtns.forEach((btn) => {
+      if (btn) {
+        btn.addEventListener("click", () => {
+          setSectionExpanded(compactCard, expandedPanel, false, { scrollBack: true });
+        });
+      }
+    });
+  }
+
   function init() {
     initTheme();
     loadSavedData();
@@ -2382,6 +2583,10 @@
     updateTelemetrySummary();
     renderDestinations();
     updateCalculatorOutput();
+    setSectionExpanded(els.travelModeCompactCard, els.travelModeExpandedPanel, false);
+    setSectionExpanded(els.budgetTierCompactCard, els.budgetTierExpandedPanel, false);
+    setSectionExpanded(els.budgetCompactCard, els.budgetExpandedPanel, false);
+    setSectionExpanded(els.itineraryCompactCard, els.itineraryExpandedPanel, false);
     bindEvents();
     restoreOrDetectLocation();
     maybeShowWelcomeModal();
