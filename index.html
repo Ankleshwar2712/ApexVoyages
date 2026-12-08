@@ -91,7 +91,7 @@
       <div class="nav-actions">
         <div class="nav-auth-wrap" id="nav-auth-wrap">
           <button
-            id="nav-signin-btn"
+            id="google-login-btn"
             class="btn btn-secondary btn-sm nav-signin-btn"
             type="button"
           >
@@ -200,6 +200,16 @@
   </header>
 
   <main id="main-content">
+    <!-- Visible Fallback Alert if Firebase SDK Fails to Load / Initialize -->
+    <div id="firebase-fallback-alert" class="fallback-alert" role="alert" hidden>
+      <div class="container fallback-alert-inner">
+        <span class="fallback-alert-text" id="firebase-fallback-text">
+          Google Sign-In is unavailable right now because Firebase failed to load. Continuing in Guest mode.
+        </span>
+        <button id="firebase-alert-close" class="fallback-alert-close" type="button" aria-label="Dismiss alert">&times;</button>
+      </div>
+    </div>
+
     <!-- Hero Section with Destination Search Bar -->
     <section class="hero">
       <div class="hero-backdrop" aria-hidden="true">
@@ -702,64 +712,6 @@
   </footer>
 
   <script src="destinations.js"></script>
-  <script src="script.js"></script>
-
-  <!-- Modular Firebase Web SDK (CDN, no bundler required) -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-    import {
-      getAuth,
-      GoogleAuthProvider,
-      signInWithPopup,
-      signOut,
-      onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-
-    // PASTE YOUR COPIED firebaseConfig OBJECT HERE
-    const firebaseConfig = {
-      apiKey: "YOUR_API_KEY",
-      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-      projectId: "YOUR_PROJECT_ID",
-      storageBucket: "YOUR_PROJECT_ID.firebasestorage.app",
-      messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-      appId: "YOUR_APP_ID"
-    };
-
-    const isConfigured =
-      Boolean(firebaseConfig.apiKey) &&
-      !String(firebaseConfig.apiKey).startsWith("YOUR_");
-
-    let auth = null;
-    let provider = null;
-
-    if (isConfigured) {
-      const app = initializeApp(firebaseConfig);
-      auth = getAuth(app);
-      provider = new GoogleAuthProvider();
-      provider.setCustomParameters({ prompt: "select_account" });
-
-      onAuthStateChanged(auth, (user) => {
-        if (window.ApexVoyagesAuth && typeof window.ApexVoyagesAuth.onAuthChange === "function") {
-          window.ApexVoyagesAuth.onAuthChange(user);
-        }
-      });
-    }
-
-    window.ApexVoyagesFirebase = {
-      isConfigured,
-      async signInWithGoogle() {
-        if (!isConfigured || !auth || !provider) {
-          const err = new Error("Firebase config is not set. Paste your firebaseConfig object in index.html.");
-          err.code = "auth/not-configured";
-          throw err;
-        }
-        return signInWithPopup(auth, provider);
-      },
-      async signOutUser() {
-        if (!isConfigured || !auth) return;
-        return signOut(auth);
-      }
-    };
-  </script>
+  <script type="module" src="script.js"></script>
 </body>
 </html>

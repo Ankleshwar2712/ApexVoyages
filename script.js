@@ -150,8 +150,8 @@
     savedDrawerBody: document.getElementById("saved-drawer-body"),
     clearSavedBtn: document.getElementById("clear-saved-btn"),
 
-    // Auth & Welcome Modal
-    navSigninBtn: document.getElementById("nav-signin-btn"),
+    // Auth, Fallback Alert & Welcome Modal
+    googleLoginBtn: document.getElementById("google-login-btn"),
     navUserChip: document.getElementById("nav-user-chip"),
     navUserAvatar: document.getElementById("nav-user-avatar"),
     navUserName: document.getElementById("nav-user-name"),
@@ -162,6 +162,9 @@
     mobileUserName: document.getElementById("mobile-user-name"),
     mobileSignoutBtn: document.getElementById("mobile-signout-btn"),
     savedScopeLabel: document.getElementById("saved-scope-label"),
+    firebaseFallbackAlert: document.getElementById("firebase-fallback-alert"),
+    firebaseFallbackText: document.getElementById("firebase-fallback-text"),
+    firebaseAlertClose: document.getElementById("firebase-alert-close"),
     welcomeModal: document.getElementById("welcome-modal"),
     welcomeCloseBtn: document.getElementById("welcome-close-btn"),
     welcomeGoogleBtn: document.getElementById("welcome-google-btn"),
@@ -642,8 +645,82 @@
   }
 
   // ------------------------------------------------------------------------
-  // 4c. Firebase Google Authentication & Welcome Modal
+  // 4c. Modular Firebase Google Authentication, Fallback Alert & Welcome Modal
   // ------------------------------------------------------------------------
+  let firebaseAuthClient = null;
+  let firebaseInitErrorMessage = "";
+
+  function showFirebaseFallbackAlert(message) {
+    if (els.firebaseFallbackText && message) {
+      els.firebaseFallbackText.textContent = message;
+    }
+    if (els.firebaseFallbackAlert) {
+      els.firebaseFallbackAlert.hidden = false;
+    }
+  }
+
+  async function initFirebaseAuth() {
+    const firebaseConfig = {
+      apiKey: "AIzaSyC0IAotEnM2Pbl2-wA9sTNYLfcx0_VjRO4",
+      authDomain: "apexvoyages-auth.firebaseapp.com",
+      projectId: "apexvoyages-auth",
+      storageBucket: "apexvoyages-auth.firebasestorage.app",
+      messagingSenderId: "637792137174",
+      appId: "1:637792137174:web:9d716b4e75fbf4c8577e77",
+      measurementId: "G-VV6RMRXJYD"
+    };
+
+    try {
+      const [{ initializeApp }, authMod] = await Promise.all([
+        import("https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js"),
+        import("https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js")
+      ]);
+
+      const {
+        getAuth,
+        GoogleAuthProvider,
+        signInWithPopup,
+        signInWithRedirect,
+        getRedirectResult,
+        signOut,
+        onAuthStateChanged
+      } = authMod;
+
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: "select_account" });
+
+      onAuthStateChanged(auth, (user) => {
+        updateAuthUI(user);
+      });
+
+      // Handle redirect result if mobile browser fell back to signInWithRedirect
+      getRedirectResult(auth)
+        .then((redirectResult) => {
+          if (redirectResult && redirectResult.user) {
+            updateAuthUI(redirectResult.user);
+            dismissWelcomeModal();
+            showToast(`Signed in as ${redirectResult.user.displayName || "Google User"}!`);
+          }
+        })
+        .catch((redirectErr) => {
+          console.error("Firebase redirect sign-in error:", redirectErr);
+        });
+
+      firebaseAuthClient = {
+        signInWithGoogle: () => signInWithPopup(auth, provider),
+        signInWithGoogleRedirect: () => signInWithRedirect(auth, provider),
+        signOutUser: () => signOut(auth)
+      };
+    } catch (err) {
+      console.error("Firebase initialization error:", err);
+      firebaseInitErrorMessage =
+        "Google Sign-In is unavailable because Firebase failed to load. You can continue using ApexVoyages in Guest mode.";
+      showFirebaseFallbackAlert(firebaseInitErrorMessage);
+    }
+  }
+
   function buildAvatarFallback(name) {
     const initial = ((name || "T").trim()[0] || "T").toUpperCase();
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="20" fill="#d45b27"/><text x="20" y="26" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="18" font-weight="700">${initial}</text></svg>`;
@@ -677,7 +754,7 @@
         photoURL: avatarSrc
       };
 
-      els.navSigninBtn.hidden = true;
+      els.googleLoginBtn.hidden = true;
       els.navUserChip.hidden = false;
       els.navUserName.textContent = displayName;
       els.navUserAvatar.src = avatarSrc;
@@ -701,7 +778,7 @@
       }
     } else {
       state.currentUser = null;
-      els.navSigninBtn.hidden = false;
+      els.googleLoginBtn.hidden = false;
       els.navUserChip.hidden = true;
       els.mobileSigninBtn.hidden = false;
       els.mobileUserChip.hidden = true;
@@ -717,10 +794,12 @@
 
   async function handleGoogleSignIn(fromWelcome = false) {
     els.welcomeAuthStatus.hidden = true;
-    const bridge = window.ApexVoyagesFirebase;
 
-    if (!bridge) {
-      const msg = "Firebase Auth SDK is still loading or blocked offline. Continue as Guest or try again.";
+    if (!firebaseAuthClient) {
+      const msg =
+        firebaseInitErrorMessage ||
+        "Firebase failed to load. You can continue using ApexVoyages in Guest mode.";
+      showFirebaseFallbackAlert(msg);
       if (fromWelcome) {
         els.welcomeAuthStatus.textContent = msg;
         els.welcomeAuthStatus.hidden = false;
@@ -731,21 +810,44 @@
     }
 
     try {
-      const result = await bridge.signInWithGoogle();
+      const result = await firebaseAuthClient.signInWithGoogle();
       if (result && result.user) {
         updateAuthUI(result.user);
         dismissWelcomeModal();
         showToast(`Signed in as ${result.user.displayName || "Google User"}!`);
       }
     } catch (err) {
+      console.error("Google Sign-In error:", err);
       const code = err && err.code ? err.code : "";
+
+      if (
+        code === "auth/popup-blocked" ||
+        code === "auth/operation-not-supported-in-this-environment"
+      ) {
+        const redirectMsg = "Popup blocked by browser—redirecting to Google Sign-In...";
+        if (fromWelcome) {
+          els.welcomeAuthStatus.textContent = redirectMsg;
+          els.welcomeAuthStatus.hidden = false;
+        } else {
+          showToast(redirectMsg);
+        }
+        try {
+          await firebaseAuthClient.signInWithGoogleRedirect();
+          return;
+        } catch (redirectErr) {
+          console.error("Google Sign-In redirect fallback error:", redirectErr);
+        }
+      }
+
       let message = "Google Sign-In could not be completed.";
-      if (code === "auth/not-configured") {
-        message = "Paste your Firebase config object in index.html to enable Google Sign-In.";
-      } else if (code === "auth/popup-closed-by-user") {
+      if (code === "auth/popup-closed-by-user") {
         message = "Sign-in popup was closed. You can try again or continue as guest.";
-      } else if (code === "auth/popup-blocked") {
-        message = "Popup was blocked by your browser—please allow popups for Google Sign-In.";
+      } else if (code === "auth/cancelled-popup-request") {
+        message = "Another sign-in window is already open. Please complete or close it.";
+      } else if (code === "auth/unauthorized-domain") {
+        message = `Domain "${window.location.hostname}" is not authorized in Firebase Authentication settings.`;
+      } else if (code === "auth/network-request-failed") {
+        message = "Network error during Google Sign-In. Check your connection and try again.";
       } else if (err && err.message) {
         message = err.message;
       }
@@ -761,20 +863,16 @@
 
   async function handleSignOut() {
     try {
-      if (window.ApexVoyagesFirebase) {
-        await window.ApexVoyagesFirebase.signOutUser();
+      if (firebaseAuthClient) {
+        await firebaseAuthClient.signOutUser();
       }
     } catch (err) {
-      console.warn("Sign out error:", err && err.message ? err.message : err);
+      console.error("Sign out error:", err);
     }
     updateAuthUI(null);
     setMobileMenu(false);
     showToast("Signed out. Switched to Guest storage.");
   }
-
-  window.ApexVoyagesAuth = {
-    onAuthChange: (user) => updateAuthUI(user)
-  };
 
   function updateSavedCountBadges() {
     const favCount = state.favorites.length;
@@ -2120,14 +2218,17 @@
       }
     });
 
-    // Auth & Welcome Modal
-    els.navSigninBtn.addEventListener("click", () => handleGoogleSignIn(false));
+    // Auth, Fallback Alert & Welcome Modal
+    els.googleLoginBtn.addEventListener("click", () => handleGoogleSignIn(false));
     els.navSignoutBtn.addEventListener("click", handleSignOut);
     els.mobileSigninBtn.addEventListener("click", () => {
       setMobileMenu(false);
       handleGoogleSignIn(false);
     });
     els.mobileSignoutBtn.addEventListener("click", handleSignOut);
+    els.firebaseAlertClose.addEventListener("click", () => {
+      els.firebaseFallbackAlert.hidden = true;
+    });
 
     els.welcomeGoogleBtn.addEventListener("click", () => handleGoogleSignIn(true));
     els.welcomeGuestBtn.addEventListener("click", dismissWelcomeModal);
@@ -2180,6 +2281,7 @@
     bindEvents();
     restoreOrDetectLocation();
     maybeShowWelcomeModal();
+    initFirebaseAuth();
   }
 
   init();

@@ -2305,6 +2305,44 @@ input[type="range"] {
   gap: 10px;
 }
 
+/* Visible Firebase Fallback Alert Banner */
+.fallback-alert {
+  background: var(--crowd-mod-bg);
+  border-bottom: 1px solid rgba(217, 130, 0, 0.35);
+  color: var(--text-primary);
+  padding: 10px 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.fallback-alert[hidden] {
+  display: none;
+}
+
+.fallback-alert-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.fallback-alert-text {
+  line-height: 1.4;
+}
+
+.fallback-alert-close {
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  font-size: 1.05rem;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
 /* Toast */
 .toast {
   position: fixed;
@@ -2384,8 +2422,49 @@ input[type="range"] {
 }
 
 @media (max-width: 720px) {
-  .nav-auth-wrap {
-    display: none;
+  .nav-container {
+    height: auto;
+    flex-wrap: wrap;
+    padding: 10px 0;
+    row-gap: 8px;
+  }
+
+  .nav-brand-group {
+    display: contents;
+  }
+
+  .brand {
+    order: 1;
+  }
+
+  .location-wrap {
+    order: 2;
+    flex: 1;
+    justify-content: flex-end;
+    min-width: 0;
+  }
+
+  .location-pill {
+    max-width: 175px;
+    padding: 5px 10px;
+    font-size: 0.75rem;
+  }
+
+  .location-popover {
+    left: auto;
+    right: 0;
+    width: min(320px, calc(100vw - 2rem));
+  }
+
+  .nav-actions {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .nav-signin-btn {
+    padding: 6px 10px;
+    font-size: 0.76rem;
   }
 }
 
@@ -2420,50 +2499,6 @@ input[type="range"] {
   }
 }
 
-@media (max-width: 620px) {
-  .nav-container {
-    height: auto;
-    flex-wrap: wrap;
-    padding: 10px 0;
-    row-gap: 8px;
-  }
-
-  .nav-brand-group {
-    display: contents;
-  }
-
-  .brand {
-    order: 1;
-  }
-
-  .nav-actions {
-    order: 2;
-  }
-
-  .nav-auth-wrap {
-    display: none;
-  }
-
-  .location-wrap {
-    order: 3;
-    width: 100%;
-  }
-
-  .location-pill {
-    width: 100%;
-    max-width: none;
-    justify-content: center;
-    padding: 6px 12px;
-    font-size: 0.78rem;
-  }
-
-  .location-popover {
-    left: 0;
-    right: 0;
-    width: 100%;
-  }
-}
-
 /* Print-Friendly Itinerary */
 @media print {
   .site-header,
@@ -2475,6 +2510,7 @@ input[type="range"] {
   .site-footer,
   .modal-backdrop,
   .drawer-backdrop,
+  .fallback-alert,
   .toast {
     display: none !important;
   }
