@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>YatraPulse India — Smart &amp; Sustainable Tourism Planner</title>
-  <meta name="description" content="Explore India smartly with live crowd-density insights, eco-ratings, and an interactive INR trip &amp; budget itinerary planner." />
+  <title>ApexVoyages — Smart &amp; Sustainable India Tourism Planner</title>
+  <meta name="description" content="ApexVoyages helps you explore 51+ Indian destinations smartly with live crowd-density insights, eco-ratings, weather/currency tools, and an interactive INR trip &amp; budget itinerary planner." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet" />
@@ -17,19 +17,70 @@
   <!-- Header & Mobile-Friendly Navigation -->
   <header class="site-header" id="top">
     <div class="container nav-container">
-      <a href="#top" class="brand" aria-label="YatraPulse India Home">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 32 32" width="28" height="28" fill="none">
-            <circle cx="16" cy="16" r="14" stroke="currentColor" stroke-width="2.2" />
-            <path d="M16 6L20 15L16 26L12 15L16 6Z" fill="currentColor" opacity="0.9" />
-            <circle cx="16" cy="15" r="2.3" fill="var(--bg-surface)" />
-          </svg>
-        </span>
-        <span class="brand-text">
-          <strong>YatraPulse</strong>
-          <small>Smart India</small>
-        </span>
-      </a>
+      <div class="nav-brand-group">
+        <a href="#top" class="brand" aria-label="ApexVoyages Home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="28" height="28" fill="none">
+              <circle cx="16" cy="16" r="14" stroke="currentColor" stroke-width="2.2" />
+              <path d="M16 6L20 15L16 26L12 15L16 6Z" fill="currentColor" opacity="0.9" />
+              <circle cx="16" cy="15" r="2.3" fill="var(--bg-surface)" />
+            </svg>
+          </span>
+          <span class="brand-text">
+            <strong>ApexVoyages</strong>
+            <small>Smart India</small>
+          </span>
+        </a>
+
+        <div class="location-wrap" id="location-wrap">
+          <button
+            id="location-pill"
+            class="location-pill"
+            type="button"
+            aria-label="Detect or change starting location"
+            aria-haspopup="true"
+            aria-expanded="false"
+            aria-controls="location-popover"
+            title="Click to edit starting city or auto-detect location"
+          >
+            <svg class="pin-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+              <circle cx="12" cy="10" r="3"></circle>
+            </svg>
+            <span id="location-pill-text">Detect Location</span>
+            <svg class="caret-icon" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+
+          <div id="location-popover" class="location-popover" role="region" aria-label="Choose starting city" hidden>
+            <div class="loc-popover-head">
+              <strong>Your Starting City</strong>
+              <button id="auto-detect-location-btn" type="button" class="link-btn">Auto-detect (GPS / IP)</button>
+            </div>
+
+            <form id="manual-location-form" class="loc-manual-form">
+              <label for="manual-city-input" class="sr-only">Type your city or state</label>
+              <input
+                id="manual-city-input"
+                type="text"
+                list="indian-hubs-datalist"
+                placeholder="Type city (e.g., Greater Noida, Pune)"
+                autocomplete="off"
+              />
+              <datalist id="indian-hubs-datalist"></datalist>
+              <button type="submit" class="btn btn-primary btn-sm">Set</button>
+            </form>
+
+            <div class="loc-select-wrap">
+              <label for="manual-city-select">Or pick a major hub:</label>
+              <select id="manual-city-select">
+                <option value="">Choose starting city...</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
 
       <nav class="desktop-nav" aria-label="Primary Navigation">
         <a href="#destinations" class="nav-link">Destinations</a>
@@ -120,7 +171,7 @@
         <div class="hero-content">
           <div class="hero-pill">
             <span class="pulse-dot" aria-hidden="true"></span>
-            <span>Live Indian Crowd &amp; Eco-Tourism Telemetry</span>
+            <span>ApexVoyages &bull; Live Indian Crowd &amp; Eco-Tourism Telemetry</span>
           </div>
 
           <h1 class="hero-title">
@@ -173,7 +224,7 @@
         <!-- Hero Live Telemetry Summary Card -->
         <aside class="hero-telemetry" aria-label="Smart Tourism Snapshot">
           <div class="telemetry-header">
-            <span class="telemetry-title">India Smart Pulse</span>
+            <span class="telemetry-title">ApexVoyages Smart Index</span>
             <button id="refresh-crowd-btn" type="button" class="refresh-btn" title="Simulate live sensor update">
               <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polyline points="23 4 23 10 17 10"></polyline>
@@ -260,6 +311,7 @@
                 <option value="eco-desc">Highest Eco-Rating</option>
                 <option value="crowd-asc">Lowest Crowd First</option>
                 <option value="budget-asc">Most Budget-Friendly</option>
+                <option value="distance-asc" id="sort-nearest-option" hidden>Nearest to Me</option>
                 <option value="name-asc">Name (A–Z)</option>
               </select>
             </label>
@@ -301,6 +353,11 @@
           <!-- Left: Controls Panel -->
           <form id="trip-calculator-form" class="calc-controls card-surface" aria-label="Trip and Budget Calculator Controls">
             <div class="form-group">
+              <label for="calc-origin">Starting From</label>
+              <select id="calc-origin" name="origin"></select>
+            </div>
+
+            <div class="form-group">
               <label for="calc-destination">Destination</label>
               <select id="calc-destination" name="destination"></select>
             </div>
@@ -332,6 +389,40 @@
                 </div>
               </div>
             </div>
+
+            <!-- Round-Trip Travel Mode Selector -->
+            <fieldset class="tier-fieldset">
+              <legend>Round-Trip Travel Mode</legend>
+              <div class="mode-grid">
+                <label class="tier-option">
+                  <input type="radio" name="travelMode" value="train" checked />
+                  <span class="mode-card" data-mode-card="train">
+                    <strong>Train / Bus</strong>
+                    <small>Rail &amp; Volvo</small>
+                    <span class="mode-smart-tag" data-smart-badge="train" hidden>Smart Pick</span>
+                  </span>
+                </label>
+
+                <label class="tier-option">
+                  <input type="radio" name="travelMode" value="car" />
+                  <span class="mode-card" data-mode-card="car">
+                    <strong>Car / Road</strong>
+                    <small>Shared fuel/toll</small>
+                    <span class="mode-smart-tag" data-smart-badge="car" hidden>Smart Pick</span>
+                  </span>
+                </label>
+
+                <label class="tier-option">
+                  <input type="radio" name="travelMode" value="flight" />
+                  <span class="mode-card" data-mode-card="flight">
+                    <strong>Flight</strong>
+                    <small>Fastest air</small>
+                    <span class="mode-smart-tag" data-smart-badge="flight" hidden>Smart Pick</span>
+                  </span>
+                </label>
+              </div>
+              <p class="mode-advice-box" id="mode-smart-advice"></p>
+            </fieldset>
 
             <!-- Budget Tier Radio Cards -->
             <fieldset class="tier-fieldset">
@@ -405,6 +496,9 @@
                 </div>
               </div>
 
+              <!-- Starting City -> Destination Route Summary Banner -->
+              <div class="route-summary-banner" id="route-summary-banner"></div>
+
               <!-- Visual Cost Distribution Bar -->
               <div class="stacked-bar" id="cost-stacked-bar" aria-label="Budget distribution chart"></div>
 
@@ -442,7 +536,7 @@
       <div class="container">
         <div class="section-header">
           <div>
-            <span class="eyebrow">How YatraPulse Works</span>
+            <span class="eyebrow">How ApexVoyages Works</span>
             <h2>Designed for Responsible Exploration Across India</h2>
           </div>
         </div>
@@ -526,8 +620,8 @@
   <footer class="site-footer">
     <div class="container footer-layout">
       <div>
-        <strong>YatraPulse India</strong>
-        <p>Pure HTML, CSS &amp; JavaScript Smart Tourism prototype built for effortless GitHub Pages hosting.</p>
+        <strong>ApexVoyages</strong>
+        <p>&copy; 2026 ApexVoyages. Pure HTML, CSS &amp; JavaScript Smart Tourism India platform built for effortless GitHub Pages hosting.</p>
       </div>
       <div class="footer-links">
         <a href="#destinations">Destinations</a>

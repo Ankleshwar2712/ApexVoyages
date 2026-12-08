@@ -1,5 +1,5 @@
 /* ==========================================================================
-   YatraPulse India — Interactive Smart Tourism Application (Pure JS)
+   ApexVoyages — Interactive Smart Tourism Application (Pure JS)
    Reads destination dataset from destinations.js (window.INDIA_DESTINATIONS)
    ========================================================================== */
 
@@ -22,10 +22,37 @@
   };
 
   const STORAGE_KEYS = {
-    theme: "yatrapulse-theme",
-    favorites: "yatrapulse-favorites",
-    itineraries: "yatrapulse-itineraries"
+    theme: "apexvoyages-theme",
+    favorites: "apexvoyages-favorites",
+    itineraries: "apexvoyages-itineraries",
+    location: "apexvoyages-location"
   };
+
+  const STARTING_HUBS = [
+    { label: "New Delhi, Delhi", lat: 28.6139, lon: 77.2090 },
+    { label: "Greater Noida, Uttar Pradesh", lat: 28.4744, lon: 77.5040 },
+    { label: "Mumbai, Maharashtra", lat: 19.0760, lon: 72.8777 },
+    { label: "Bengaluru, Karnataka", lat: 12.9716, lon: 77.5946 },
+    { label: "Kolkata, West Bengal", lat: 22.5726, lon: 88.3639 },
+    { label: "Hyderabad, Telangana", lat: 17.3850, lon: 78.4867 },
+    { label: "Lucknow, Uttar Pradesh", lat: 26.8467, lon: 80.9462 },
+    { label: "Noida, Uttar Pradesh", lat: 28.5355, lon: 77.3910 },
+    { label: "Gurugram, Haryana", lat: 28.4595, lon: 77.0266 },
+    { label: "Chennai, Tamil Nadu", lat: 13.0827, lon: 80.2707 },
+    { label: "Pune, Maharashtra", lat: 18.5204, lon: 73.8567 },
+    { label: "Ahmedabad, Gujarat", lat: 23.0225, lon: 72.5714 },
+    { label: "Chandigarh, Chandigarh", lat: 30.7333, lon: 76.7794 },
+    { label: "Jaipur, Rajasthan", lat: 26.9124, lon: 75.7873 },
+    { label: "Indore, Madhya Pradesh", lat: 22.7196, lon: 75.8577 },
+    { label: "Bhopal, Madhya Pradesh", lat: 23.2599, lon: 77.4126 },
+    { label: "Patna, Bihar", lat: 25.5941, lon: 85.1376 },
+    { label: "Bhubaneswar, Odisha", lat: 20.2961, lon: 85.8245 },
+    { label: "Nagpur, Maharashtra", lat: 21.1458, lon: 79.0882 },
+    { label: "Kochi, Kerala", lat: 9.9312, lon: 76.2673 },
+    { label: "Guwahati, Assam", lat: 26.1445, lon: 91.7362 },
+    { label: "Dehradun, Uttarakhand", lat: 30.3165, lon: 78.0322 },
+    { label: "Surat, Gujarat", lat: 21.1702, lon: 72.8311 }
+  ];
 
   // ------------------------------------------------------------------------
   // 2. State & DOM References
@@ -41,12 +68,24 @@
     savedItineraries: [],
     drawerTab: "all",
     tempUnit: "C",
-    modalCurrency: "USD"
+    modalCurrency: "USD",
+    userCoords: null,
+    userLocationLabel: "",
+    calcOriginOverride: false
   };
 
   const els = {
     html: document.documentElement,
     themeToggle: document.getElementById("theme-toggle"),
+    locationWrap: document.getElementById("location-wrap"),
+    locationPill: document.getElementById("location-pill"),
+    locationPillText: document.getElementById("location-pill-text"),
+    locationPopover: document.getElementById("location-popover"),
+    autoDetectLocationBtn: document.getElementById("auto-detect-location-btn"),
+    manualLocationForm: document.getElementById("manual-location-form"),
+    manualCityInput: document.getElementById("manual-city-input"),
+    indianHubsDatalist: document.getElementById("indian-hubs-datalist"),
+    manualCitySelect: document.getElementById("manual-city-select"),
     mobileMenuBtn: document.getElementById("mobile-menu-btn"),
     mobileDrawer: document.getElementById("mobile-drawer"),
     heroSearchForm: document.getElementById("hero-search-form"),
@@ -61,6 +100,7 @@
     regionStateFilter: document.getElementById("region-state-filter"),
     crowdFilter: document.getElementById("crowd-filter"),
     sortSelect: document.getElementById("sort-select"),
+    sortNearestOption: document.getElementById("sort-nearest-option"),
     resultsCount: document.getElementById("results-count"),
     resetFiltersBtn: document.getElementById("reset-filters-btn"),
     emptyResetBtn: document.getElementById("empty-reset-btn"),
@@ -69,11 +109,14 @@
 
     // Calculator
     calcForm: document.getElementById("trip-calculator-form"),
+    calcOrigin: document.getElementById("calc-origin"),
     calcDest: document.getElementById("calc-destination"),
     calcDays: document.getElementById("calc-days"),
     daysDisplay: document.getElementById("days-display"),
     calcTravelers: document.getElementById("calc-travelers"),
     travelersDisplay: document.getElementById("travelers-display"),
+    modeRadios: document.querySelectorAll('input[name="travelMode"]'),
+    modeSmartAdvice: document.getElementById("mode-smart-advice"),
     tierRadios: document.querySelectorAll('input[name="budgetTier"]'),
     prefEcoTransit: document.getElementById("pref-eco-transit"),
     prefOffpeak: document.getElementById("pref-offpeak"),
@@ -81,6 +124,7 @@
     totalBudgetDisplay: document.getElementById("total-budget-display"),
     perPersonDisplay: document.getElementById("per-person-display"),
     ecoImpactText: document.getElementById("eco-impact-text"),
+    routeSummaryBanner: document.getElementById("route-summary-banner"),
     costStackedBar: document.getElementById("cost-stacked-bar"),
     breakdownGrid: document.getElementById("breakdown-grid"),
     calcCrowdNote: document.getElementById("calc-crowd-note"),
@@ -140,6 +184,33 @@
 
   const ECO_LEAF_SVG = `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path></svg>`;
   const HEART_SVG = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>`;
+  const PIN_SVG = `<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>`;
+
+  function calcDistanceKm(lat1, lon1, lat2, lon2) {
+    const toRad = (deg) => (deg * Math.PI) / 180;
+    const R = 6371;
+    const dLat = toRad(lat2 - lat1);
+    const dLon = toRad(lon2 - lon1);
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+  }
+
+  function calcRouteDistanceKm(lat1, lon1, lat2, lon2, routeFactor = 1.22) {
+    const straightKm = calcDistanceKm(lat1, lon1, lat2, lon2);
+    return {
+      straightKm,
+      routeKm: Math.round(straightKm * routeFactor)
+    };
+  }
+
+  function getDistanceToDestination(dest) {
+    if (!state.userCoords || typeof dest.lat !== "number" || typeof dest.lon !== "number") {
+      return null;
+    }
+    return calcDistanceKm(state.userCoords.lat, state.userCoords.lon, dest.lat, dest.lon);
+  }
 
   function getMinDailyCost(dest) {
     const b = dest.tierRates.backpacker;
@@ -271,6 +342,226 @@
   }
 
   // ------------------------------------------------------------------------
+  // 4a. Live Geolocation, IP Reverse-Geocoding Fallback & Manual City Picker
+  // ------------------------------------------------------------------------
+  function getAllKnownCities() {
+    const byLabel = new Map();
+    STARTING_HUBS.forEach((hub) => {
+      byLabel.set(hub.label.toLowerCase(), hub);
+    });
+    DESTINATIONS.forEach((d) => {
+      if (typeof d.lat === "number" && typeof d.lon === "number") {
+        const label = `${d.name}, ${d.state}`;
+        if (!byLabel.has(label.toLowerCase())) {
+          byLabel.set(label.toLowerCase(), { label, lat: d.lat, lon: d.lon });
+        }
+      }
+    });
+    return [...byLabel.values()];
+  }
+
+  function populateLocationPicker() {
+    const cities = getAllKnownCities();
+    els.indianHubsDatalist.innerHTML = cities
+      .map((c) => `<option value="${c.label}"></option>`)
+      .join("");
+
+    els.manualCitySelect.innerHTML = [
+      `<option value="">Choose starting city...</option>`,
+      `<optgroup label="Major Metro &amp; Starting Hubs">${STARTING_HUBS.map(
+        (h) => `<option value="${h.label}">${h.label}</option>`
+      ).join("")}</optgroup>`,
+      `<optgroup label="Destination Cities">${DESTINATIONS.map(
+        (d) => `<option value="${d.name}, ${d.state}">${d.name}, ${d.state}</option>`
+      ).join("")}</optgroup>`
+    ].join("");
+  }
+
+  function setLocationPopover(open) {
+    els.locationPopover.hidden = !open;
+    els.locationPill.setAttribute("aria-expanded", String(open));
+    if (open) {
+      els.manualCityInput.focus();
+    }
+  }
+
+  function applyLocationDisplay(label, coords, sourceNote) {
+    els.locationPillText.textContent = label;
+    els.locationPill.classList.add("located");
+    els.locationPill.setAttribute("aria-label", `Current location: ${label}. Click to edit.`);
+    state.userLocationLabel = label;
+
+    if (coords && typeof coords.lat === "number" && typeof coords.lon === "number") {
+      state.userCoords = { lat: coords.lat, lon: coords.lon };
+      els.sortNearestOption.hidden = false;
+    } else {
+      state.userCoords = null;
+      els.sortNearestOption.hidden = true;
+      if (state.sortBy === "distance-asc") {
+        state.sortBy = "recommended";
+        els.sortSelect.value = "recommended";
+      }
+    }
+
+    populateCalculatorOrigins();
+    renderDestinations();
+    updateCalculatorOutput();
+    if (sourceNote) {
+      showToast(sourceNote);
+    }
+  }
+
+  function setLocationFallback(message) {
+    els.locationPill.classList.remove("located");
+    els.locationPillText.textContent = "Detect Location";
+    els.locationPill.setAttribute("aria-label", "Detect or change starting location");
+    if (message) {
+      showToast(message);
+    }
+  }
+
+  function formatBigDataCloudLabel(data) {
+    const city = (data.city || data.locality || "").trim();
+    const region = (data.principalSubdivision || data.countryName || "").trim();
+    if (city && region && city.toLowerCase() !== region.toLowerCase()) {
+      return `${city}, ${region}`;
+    }
+    return city || region;
+  }
+
+  async function fetchBigDataCloudLocation(lat, lon) {
+    const url =
+      typeof lat === "number" && typeof lon === "number"
+        ? `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lon)}&localityLanguage=en`
+        : "https://api.bigdatacloud.net/data/reverse-geocode-client?localityLanguage=en";
+
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+    return response.json();
+  }
+
+  async function fallbackToIpLocation(manual) {
+    if (navigator.onLine === false) {
+      setLocationFallback(manual ? "Offline: pick your starting city manually." : "");
+      return;
+    }
+
+    try {
+      const data = await fetchBigDataCloudLocation();
+      const label = formatBigDataCloudLabel(data);
+      if (!label) {
+        setLocationFallback(manual ? "Could not detect city via IP—pick one manually." : "");
+        return;
+      }
+
+      const ipCoords =
+        typeof data.latitude === "number" && typeof data.longitude === "number"
+          ? { lat: data.latitude, lon: data.longitude }
+          : null;
+
+      applyLocationDisplay(label, ipCoords, manual ? `Approximate location (IP): ${label}` : "");
+    } catch {
+      setLocationFallback(manual ? "Location lookup unavailable—choose a city manually." : "");
+    }
+  }
+
+  function requestUserLocation(options = {}) {
+    const manual = Boolean(options.manual);
+    if (manual) {
+      localStorage.removeItem(STORAGE_KEYS.location);
+      els.locationPillText.textContent = "Locating...";
+    }
+
+    if (!navigator.geolocation) {
+      fallbackToIpLocation(manual);
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        const lat = position.coords.latitude;
+        const lon = position.coords.longitude;
+        state.userCoords = { lat, lon };
+        els.sortNearestOption.hidden = false;
+        renderDestinations();
+
+        if (navigator.onLine === false) {
+          setLocationFallback(manual ? "Offline: distances updated, pick city manually." : "");
+          return;
+        }
+
+        try {
+          const data = await fetchBigDataCloudLocation(lat, lon);
+          const label = formatBigDataCloudLabel(data);
+          if (!label) {
+            await fallbackToIpLocation(manual);
+            return;
+          }
+          applyLocationDisplay(label, { lat, lon }, manual ? `Location detected: ${label}` : "");
+        } catch {
+          setLocationFallback(manual ? "Offline or geocoding unavailable—distances updated." : "");
+        }
+      },
+      () => {
+        fallbackToIpLocation(manual);
+      },
+      {
+        enableHighAccuracy: false,
+        timeout: 5000,
+        maximumAge: 300000
+      }
+    );
+  }
+
+  function selectManualCity(rawInput) {
+    const query = rawInput.trim();
+    if (!query) return;
+
+    const cities = getAllKnownCities();
+    const lower = query.toLowerCase();
+    const match =
+      cities.find((c) => c.label.toLowerCase() === lower) ||
+      cities.find((c) => c.label.toLowerCase().startsWith(lower)) ||
+      cities.find((c) => c.label.toLowerCase().includes(lower));
+
+    const chosen = match
+      ? { label: match.label, lat: match.lat, lon: match.lon }
+      : { label: query, lat: null, lon: null };
+
+    localStorage.setItem(STORAGE_KEYS.location, JSON.stringify(chosen));
+    applyLocationDisplay(
+      chosen.label,
+      chosen.lat !== null ? { lat: chosen.lat, lon: chosen.lon } : null,
+      `Starting city set to ${chosen.label}`
+    );
+    els.manualCityInput.value = "";
+    els.manualCitySelect.value = match ? match.label : "";
+    setLocationPopover(false);
+  }
+
+  function restoreOrDetectLocation() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEYS.location);
+      if (raw) {
+        const saved = JSON.parse(raw);
+        if (saved && typeof saved.label === "string" && saved.label.trim()) {
+          const coords =
+            typeof saved.lat === "number" && typeof saved.lon === "number"
+              ? { lat: saved.lat, lon: saved.lon }
+              : null;
+          applyLocationDisplay(saved.label, coords, "");
+          return;
+        }
+      }
+    } catch {
+      // Ignore invalid saved location and auto-detect
+    }
+    requestUserLocation({ manual: false });
+  }
+
+  // ------------------------------------------------------------------------
   // 4b. Saved Favorites & Itineraries (localStorage + Drawer)
   // ------------------------------------------------------------------------
   function safeReadStorage(key, fallback) {
@@ -376,11 +667,19 @@
     const trip = state.savedItineraries.find((t) => t.id === tripId);
     if (!trip) return;
 
+    if (trip.originValue && [...els.calcOrigin.options].some((o) => o.value === trip.originValue)) {
+      els.calcOrigin.value = trip.originValue;
+      state.calcOriginOverride = true;
+    }
     els.calcDest.value = trip.destId;
     els.calcDays.value = String(trip.days);
     els.calcTravelers.value = String(trip.travelers);
     const tierRadio = document.querySelector(`input[name="budgetTier"][value="${trip.tier}"]`);
     if (tierRadio) tierRadio.checked = true;
+    if (trip.travelMode) {
+      const modeRadio = document.querySelector(`input[name="travelMode"][value="${trip.travelMode}"]`);
+      if (modeRadio) modeRadio.checked = true;
+    }
     els.prefEcoTransit.checked = Boolean(trip.useEcoTransit);
     els.prefOffpeak.checked = Boolean(trip.useOffpeak);
 
@@ -575,6 +874,16 @@
       case "budget-asc":
         sorted.sort((a, b) => getMinDailyCost(a) - getMinDailyCost(b));
         break;
+      case "distance-asc":
+        sorted.sort((a, b) => {
+          const da = getDistanceToDestination(a);
+          const db = getDistanceToDestination(b);
+          if (da === null && db === null) return 0;
+          if (da === null) return 1;
+          if (db === null) return -1;
+          return da - db;
+        });
+        break;
       case "name-asc":
         sorted.sort((a, b) => a.name.localeCompare(b.name));
         break;
@@ -622,6 +931,11 @@
         const minDaily = getMinDailyCost(dest);
         const favorited = isFavorite(dest.id);
         const imgUri = buildScenicImageUri(dest);
+        const distanceKm = getDistanceToDestination(dest);
+        const distanceHtml =
+          distanceKm !== null
+            ? `<div class="dest-distance-row">${PIN_SVG}<span>~${distanceKm.toLocaleString("en-IN")} km from you</span></div>`
+            : "";
 
         return `
           <article class="dest-card" data-id="${dest.id}">
@@ -666,6 +980,8 @@
                 <span>Best: <strong>${dest.bestSeason}</strong></span>
                 <span class="badge ${crowd.className}">${dest.categoryLabel}</span>
               </div>
+
+              ${distanceHtml}
 
               <p class="dest-eco-note">${dest.ecoHighlight}</p>
 
@@ -725,6 +1041,125 @@
   // ------------------------------------------------------------------------
   // 6. Interactive INR Trip & Budget Calculator + Itinerary Generator
   // ------------------------------------------------------------------------
+  function populateCalculatorOrigins() {
+    const prevValue = els.calcOrigin.value;
+    const options = [];
+
+    if (state.userLocationLabel && state.userCoords) {
+      options.push(
+        `<option value="__detected__">Current Location (${state.userLocationLabel})</option>`
+      );
+    }
+
+    options.push(
+      `<optgroup label="Major Indian Starting Cities">${STARTING_HUBS.map(
+        (hub) => `<option value="${hub.label}">${hub.label}</option>`
+      ).join("")}</optgroup>`
+    );
+
+    els.calcOrigin.innerHTML = options.join("");
+
+    if (
+      state.calcOriginOverride &&
+      prevValue &&
+      [...els.calcOrigin.options].some((o) => o.value === prevValue)
+    ) {
+      els.calcOrigin.value = prevValue;
+    } else if (state.userLocationLabel && state.userCoords) {
+      els.calcOrigin.value = "__detected__";
+    } else {
+      els.calcOrigin.value = STARTING_HUBS[0].label;
+    }
+  }
+
+  function getSelectedOrigin() {
+    const val = els.calcOrigin.value;
+    if (val === "__detected__" && state.userCoords) {
+      return {
+        value: "__detected__",
+        label: state.userLocationLabel || "Current Location",
+        shortName: (state.userLocationLabel || "Your City").split(",")[0].trim(),
+        lat: state.userCoords.lat,
+        lon: state.userCoords.lon
+      };
+    }
+
+    const hub = STARTING_HUBS.find((h) => h.label === val) || STARTING_HUBS[0];
+    return {
+      value: hub.label,
+      label: hub.label,
+      shortName: hub.label.split(",")[0].trim(),
+      lat: hub.lat,
+      lon: hub.lon
+    };
+  }
+
+  function getSelectedTravelMode() {
+    const checked = document.querySelector('input[name="travelMode"]:checked');
+    return checked ? checked.value : "train";
+  }
+
+  function computeTravelOptions(routeKm, straightKm, tier, travelers, dest) {
+    const isSameCity = routeKm < 25;
+    if (isSameCity) {
+      const zero = { perPerson: 0, total: 0 };
+      return {
+        train: zero,
+        car: zero,
+        flight: zero,
+        recommended: "car",
+        advice: `Same-city origin (${routeKm} km) — no intercity round-trip transit required.`
+      };
+    }
+
+    const isIsland = dest.id === "andaman-nicobar";
+
+    // Train / Bus (3AC / Volvo / Chair Car / Sleeper) round-trip
+    const trainRatePerKm = tier === "backpacker" ? 1.35 : tier === "luxury" ? 4.1 : 2.35;
+    const trainPerPerson = isIsland ? 0 : Math.max(500, Math.round(routeKm * 2 * trainRatePerKm));
+    const trainTotal = trainPerPerson * travelers;
+
+    // Car / Road Trip (shared per vehicle for up to 4 guests)
+    const vehRatePerKm = tier === "backpacker" ? 9.5 : tier === "luxury" ? 18 : 13;
+    const vehicles = Math.ceil(travelers / 4);
+    const carTotal = isIsland ? 0 : Math.max(1200, Math.round(routeKm * 2 * vehRatePerKm * vehicles));
+    const carPerPerson = isIsland ? 0 : Math.round(carTotal / travelers);
+
+    // Flight (domestic round-trip airfare model)
+    const flightTierMult = tier === "backpacker" ? 0.85 : tier === "luxury" ? 1.7 : 1.0;
+    const flightPerPerson = Math.round((3800 + straightKm * 4.2) * flightTierMult);
+    const flightTotal = flightPerPerson * travelers;
+
+    // 3AC benchmark for clear long-haul comparison
+    const train3AcBenchmark = Math.max(500, Math.round(routeKm * 2 * 2.35));
+
+    let recommended = "train";
+    let advice = "";
+
+    if (isIsland) {
+      recommended = "flight";
+      advice = `Island Route (${routeKm.toLocaleString("en-IN")} km): Flight recommended (~${formatINR(flightPerPerson)}/pp round-trip to Port Blair); mainland train/road unavailable.`;
+    } else if (routeKm < 500) {
+      recommended = "train";
+      advice = `Short Haul (<500 km • ${routeKm.toLocaleString("en-IN")} km route): Train / Bus (~${formatINR(trainPerPerson)}/pp) or Car Road Trip (~${formatINR(carPerPerson)}/pp) is faster door-to-door than flying.`;
+    } else if (routeKm <= 950) {
+      recommended = "train";
+      const diff = Math.max(0, flightPerPerson - train3AcBenchmark);
+      advice = `Mid-Distance (${routeKm.toLocaleString("en-IN")} km): Overnight 3AC Train (~${formatINR(train3AcBenchmark)}/pp) saves ~${formatINR(diff)}/pp vs Flight (~${formatINR(flightPerPerson)}/pp).`;
+    } else {
+      recommended = "flight";
+      advice = `Long-Haul Comparison (${routeKm.toLocaleString("en-IN")} km): Flight (~${formatINR(flightPerPerson)}/pp round-trip, ~2.5–4 hrs) vs 3AC Train (~${formatINR(train3AcBenchmark)}/pp round-trip, ~24–40 hrs).`;
+    }
+
+    return {
+      train: { perPerson: trainPerPerson, total: trainTotal },
+      car: { perPerson: carPerPerson, total: carTotal },
+      flight: { perPerson: flightPerPerson, total: flightTotal },
+      recommended,
+      advice
+    };
+  }
+
   function populateCalculatorDestinations() {
     els.calcDest.innerHTML = REGION_ORDER.map((region) => {
       const groupItems = DESTINATIONS.filter((d) => d.region === region);
@@ -817,30 +1252,58 @@
   function updateCalculatorOutput() {
     if (DESTINATIONS.length === 0) return;
 
+    const origin = getSelectedOrigin();
     const destId = els.calcDest.value;
     const dest = DESTINATIONS.find((d) => d.id === destId) || DESTINATIONS[0];
     const days = Number(els.calcDays.value);
     const travelers = Number(els.calcTravelers.value);
     const tier = getSelectedTier();
+    let travelMode = getSelectedTravelMode();
     const useEcoTransit = els.prefEcoTransit.checked;
     const useOffpeak = els.prefOffpeak.checked;
 
     els.daysDisplay.textContent = `${days} ${days === 1 ? "Day" : "Days"}`;
     els.travelersDisplay.textContent = `${travelers} ${travelers === 1 ? "Guest" : "Guests"}`;
 
-    const rates = dest.tierRates[tier];
+    const { straightKm, routeKm } =
+      typeof dest.lat === "number" && typeof dest.lon === "number"
+        ? calcRouteDistanceKm(origin.lat, origin.lon, dest.lat, dest.lon, 1.22)
+        : { straightKm: 0, routeKm: 0 };
 
+    const travelOptions = computeTravelOptions(routeKm, straightKm, tier, travelers, dest);
+
+    // Highlight Smart Pick badge on the recommended travel mode card
+    document.querySelectorAll("[data-smart-badge]").forEach((badge) => {
+      badge.hidden = badge.dataset.smartBadge !== travelOptions.recommended;
+    });
+
+    // Island destination fallback if user had train/car selected
+    if (dest.id === "andaman-nicobar" && travelMode !== "flight") {
+      travelMode = "flight";
+      const flightRadio = document.querySelector('input[name="travelMode"][value="flight"]');
+      if (flightRadio) flightRadio.checked = true;
+    }
+
+    els.modeSmartAdvice.textContent = travelOptions.advice;
+
+    const selectedTransit = travelOptions[travelMode] || travelOptions.train;
+    const roundTripTransitTotal = selectedTransit.total;
+
+    const rates = dest.tierRates[tier];
     const stayFactor = tier === "backpacker" ? travelers : Math.ceil(travelers / 2) * 1.15;
     const transitSharingFactor = useEcoTransit ? Math.max(1, travelers * 0.65) : Math.ceil(travelers / 3) * 1.1;
 
     const stayTotal = rates.stay * days * stayFactor;
     const foodTotal = rates.food * days * travelers;
-    const transitTotal = rates.transit * days * transitSharingFactor * (useEcoTransit ? 0.85 : 1);
-    const activityTotal = rates.activity * days * travelers;
+    const stayAndMealsTotal = stayTotal + foodTotal;
 
-    const grandTotal = stayTotal + foodTotal + transitTotal + activityTotal;
+    const localTransitTotal = rates.transit * days * transitSharingFactor * (useEcoTransit ? 0.85 : 1);
+    const activityTotal = rates.activity * days * travelers;
+    const localSightseeingTotal = localTransitTotal + activityTotal;
+
+    const grandTotal = roundTripTransitTotal + stayAndMealsTotal + localSightseeingTotal;
     const perPerson = grandTotal / travelers;
-    const dailyTotal = grandTotal / days;
+    const dailyInDestTotal = (stayAndMealsTotal + localSightseeingTotal) / days;
 
     const tierNames = {
       backpacker: "Backpacker",
@@ -848,37 +1311,82 @@
       luxury: "Heritage Luxury"
     };
 
-    els.summaryDestTag.textContent = `${dest.name} (${dest.region}) • ${days} Days • ${travelers} ${travelers === 1 ? "Guest" : "Guests"}`;
-    els.totalBudgetDisplay.textContent = formatINR(grandTotal);
-    els.perPersonDisplay.textContent = `${formatINR(perPerson)} per person • ${tierNames[tier]} tier`;
+    const modeNames = {
+      train: "Train / Bus",
+      car: "Car / Road Trip",
+      flight: "Flight"
+    };
 
-    const effectiveEco = Math.min(5.0, dest.ecoScore + (useEcoTransit ? 0.2 : 0)).toFixed(1);
+    els.summaryDestTag.textContent = `${origin.shortName} → ${dest.name} • ${days} Days • ${travelers} ${travelers === 1 ? "Guest" : "Guests"}`;
+    els.totalBudgetDisplay.textContent = formatINR(grandTotal);
+    els.perPersonDisplay.textContent = `${formatINR(perPerson)} per person • ${tierNames[tier]} • ${modeNames[travelMode]}`;
+
+    const effectiveEco = Math.min(5.0, dest.ecoScore + (useEcoTransit ? 0.2 : 0) + (travelMode === "train" ? 0.1 : 0)).toFixed(1);
     els.ecoImpactText.textContent = useEcoTransit
       ? `Eco Score ${effectiveEco}/5 • ~28% less CO₂`
       : `Eco Score ${effectiveEco}/5`;
 
-    const categories = [
-      { key: "Stay & Lodging", amount: stayTotal, color: "var(--chart-stay)" },
-      { key: "Food & Local Dining", amount: foodTotal, color: "var(--chart-food)" },
-      { key: "Local Transport", amount: transitTotal, color: "var(--chart-transit)" },
-      { key: "Experiences & Entry", amount: activityTotal, color: "var(--chart-activity)" }
+    els.routeSummaryBanner.innerHTML = `
+      <span>
+        <strong>${origin.shortName} &rarr; ${dest.name}</strong>
+        (${routeKm.toLocaleString("en-IN")} km route &bull; 1.22&times; Haversine)
+      </span>
+      <span class="route-pill-tag">
+        Round-Trip ${modeNames[travelMode]}: ${formatINR(selectedTransit.perPerson)}/pp
+      </span>
+    `;
+
+    const barSegments = [
+      { key: "Round-Trip Transit Cost", amount: roundTripTransitTotal, color: "var(--chart-transit)" },
+      { key: "Stay & Meals", amount: stayAndMealsTotal, color: "var(--chart-stay)" },
+      { key: "Local Sightseeing & Entry Fees", amount: localSightseeingTotal, color: "var(--chart-activity)" }
     ];
 
-    els.costStackedBar.innerHTML = categories
+    els.costStackedBar.innerHTML = barSegments
       .map((c) => {
-        const pct = ((c.amount / grandTotal) * 100).toFixed(1);
+        const pct = grandTotal > 0 ? ((c.amount / grandTotal) * 100).toFixed(1) : "0";
         return `<div class="bar-segment" style="width:${pct}%;background:${c.color}" title="${c.key}: ${formatINR(c.amount)} (${pct}%)"></div>`;
       })
       .join("");
 
-    els.breakdownGrid.innerHTML = categories
+    const breakdownItems = [
+      {
+        key: "Round-Trip Transit Cost",
+        sub: `${modeNames[travelMode]} • ${formatINR(selectedTransit.perPerson)}/pp`,
+        amount: roundTripTransitTotal,
+        color: "var(--chart-transit)"
+      },
+      {
+        key: "Stay & Meals",
+        sub: `${days}d × ${travelers} ${travelers === 1 ? "guest" : "guests"} • ${tierNames[tier]}`,
+        amount: stayAndMealsTotal,
+        color: "var(--chart-stay)"
+      },
+      {
+        key: "Local Sightseeing & Entry Fees",
+        sub: "Local EV/cab + entry tickets",
+        amount: localSightseeingTotal,
+        color: "var(--chart-activity)"
+      },
+      {
+        key: "Grand Total",
+        sub: `${formatINR(perPerson)} per person`,
+        amount: grandTotal,
+        color: "var(--chart-food)"
+      }
+    ];
+
+    els.breakdownGrid.innerHTML = breakdownItems
       .map(
         (c) => `
           <div class="breakdown-item">
-            <span class="breakdown-label">
-              <span class="swatch" style="background:${c.color}"></span>
-              ${c.key}
-            </span>
+            <div class="breakdown-meta">
+              <span class="breakdown-label">
+                <span class="swatch" style="background:${c.color}"></span>
+                ${c.key}
+              </span>
+              <span class="breakdown-sub">${c.sub}</span>
+            </div>
             <span class="breakdown-amount">${formatINR(c.amount)}</span>
           </div>
         `
@@ -903,7 +1411,7 @@
                 <span class="day-num">Day ${day.dayNumber}</span>
                 <span>${day.title}</span>
               </div>
-              <span class="day-cost">~${formatINR(dailyTotal)} / day</span>
+              <span class="day-cost">~${formatINR(dailyInDestTotal)} / day on-ground</span>
             </div>
             <div class="day-slots">
               <div class="day-slot"><strong>Morning:</strong> ${day.morning}</div>
@@ -917,6 +1425,8 @@
       .join("");
 
     currentCalculatedPlan = {
+      originValue: origin.value,
+      originLabel: origin.shortName,
       destId: dest.id,
       destName: dest.name,
       state: dest.state,
@@ -924,6 +1434,8 @@
       travelers,
       tier,
       tierLabel: tierNames[tier],
+      travelMode,
+      routeKm,
       useEcoTransit,
       useOffpeak,
       grandTotal: Math.round(grandTotal),
@@ -931,11 +1443,11 @@
     };
 
     lastGeneratedPlanText = [
-      `YatraPulse India — Smart Itinerary`,
-      `Destination: ${dest.name}, ${dest.state} (${dest.region} India)`,
+      `ApexVoyages — Smart India Itinerary`,
+      `Route: ${origin.shortName} → ${dest.name}, ${dest.state} (${routeKm.toLocaleString("en-IN")} km via ${modeNames[travelMode]})`,
       `Duration: ${days} Days | Travelers: ${travelers} | Tier: ${tierNames[tier]}`,
-      `Estimated Total: ${formatINR(grandTotal)} (${formatINR(perPerson)} per person)`,
-      `Breakdown: Stay ${formatINR(stayTotal)}, Food ${formatINR(foodTotal)}, Transport ${formatINR(transitTotal)}, Activities ${formatINR(activityTotal)}`,
+      `Grand Total: ${formatINR(grandTotal)} (${formatINR(perPerson)} per person)`,
+      `Breakdown: Round-Trip Transit ${formatINR(roundTripTransitTotal)}, Stay & Meals ${formatINR(stayAndMealsTotal)}, Local Sightseeing & Entry ${formatINR(localSightseeingTotal)}`,
       ``,
       ...dayPlans.map(
         (d) =>
@@ -1205,6 +1717,33 @@
       applyTheme(state.theme === "dark" ? "light" : "dark");
     });
 
+    els.locationPill.addEventListener("click", () => {
+      const isOpen = !els.locationPopover.hidden;
+      setLocationPopover(!isOpen);
+    });
+
+    els.autoDetectLocationBtn.addEventListener("click", () => {
+      setLocationPopover(false);
+      requestUserLocation({ manual: true });
+    });
+
+    els.manualLocationForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      selectManualCity(els.manualCityInput.value);
+    });
+
+    els.manualCitySelect.addEventListener("change", () => {
+      if (els.manualCitySelect.value) {
+        selectManualCity(els.manualCitySelect.value);
+      }
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!els.locationPopover.hidden && !els.locationWrap.contains(e.target)) {
+        setLocationPopover(false);
+      }
+    });
+
     els.mobileMenuBtn.addEventListener("click", () => {
       const isOpen = els.mobileMenuBtn.getAttribute("aria-expanded") === "true";
       setMobileMenu(!isOpen);
@@ -1217,7 +1756,7 @@
     });
 
     window.addEventListener("resize", () => {
-      if (window.innerWidth > 880) {
+      if (window.innerWidth > 1040) {
         setMobileMenu(false);
       }
     });
@@ -1307,9 +1846,18 @@
     });
 
     // Calculator live updates
+    els.calcOrigin.addEventListener("change", () => {
+      state.calcOriginOverride = els.calcOrigin.value !== "__detected__";
+      updateCalculatorOutput();
+    });
+
     [els.calcDest, els.calcDays, els.calcTravelers, els.prefEcoTransit, els.prefOffpeak].forEach((input) => {
       input.addEventListener("input", updateCalculatorOutput);
       input.addEventListener("change", updateCalculatorOutput);
+    });
+
+    els.modeRadios.forEach((radio) => {
+      radio.addEventListener("change", updateCalculatorOutput);
     });
 
     els.tierRadios.forEach((radio) => {
@@ -1397,6 +1945,9 @@
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
+        if (!els.locationPopover.hidden) {
+          setLocationPopover(false);
+        }
         if (!els.savedDrawerBackdrop.hidden) {
           closeSavedDrawer();
         }
@@ -1413,12 +1964,15 @@
   function init() {
     initTheme();
     loadSavedData();
+    populateLocationPicker();
     populateRegionStateFilter();
+    populateCalculatorOrigins();
     populateCalculatorDestinations();
     updateTelemetrySummary();
     renderDestinations();
     updateCalculatorOutput();
     bindEvents();
+    restoreOrDetectLocation();
   }
 
   init();

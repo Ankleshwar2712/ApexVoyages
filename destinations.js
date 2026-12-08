@@ -1,5 +1,5 @@
 /* ==========================================================================
-   YatraPulse India — Comprehensive 51-Destination Smart Tourism Database
+   ApexVoyages — Comprehensive 51-Destination Smart Tourism Database
    Covers: North, South, East, West, Central & Northeast India
    ========================================================================== */
 
@@ -3437,4 +3437,68 @@ window.INDIA_DESTINATIONS = [
     ]
   }
 ];
+
+(() => {
+  const COORDS_BY_ID = {
+    "taj-mahal-agra": [27.1751, 78.0421],
+    "jaipur": [26.9124, 75.7873],
+    "udaipur": [24.5854, 73.7125],
+    "jodhpur": [26.2389, 73.0243],
+    "jaisalmer": [26.9157, 70.9083],
+    "pushkar": [26.4897, 74.5511],
+    "delhi": [28.6562, 77.2410],
+    "amritsar": [31.6200, 74.8765],
+    "varanasi": [25.3176, 82.9739],
+    "vrindavan": [27.5806, 77.7006],
+    "rishikesh": [30.0869, 78.2676],
+    "haridwar": [29.9457, 78.1642],
+    "mussoorie": [30.4598, 78.0644],
+    "nainital": [29.3919, 79.4542],
+    "kedarnath": [30.7346, 79.0669],
+    "valley-of-flowers": [30.7280, 79.6053],
+    "shimla": [31.1048, 77.1734],
+    "manali": [32.2432, 77.1892],
+    "spiti-valley": [32.2266, 78.0715],
+    "srinagar": [34.0837, 74.7973],
+    "gulmarg": [34.0484, 74.3805],
+    "leh-ladakh": [34.1526, 77.5771],
+    "goa": [15.2993, 74.1240],
+    "mumbai": [18.9220, 72.8347],
+    "ajanta-ellora": [20.0258, 75.1780],
+    "rann-of-kutch": [23.7337, 69.8597],
+    "statue-of-unity": [21.8380, 73.7191],
+    "khajuraho": [24.8318, 79.9199],
+    "bandhavgarh": [23.7225, 81.0241],
+    "pachmarhi": [22.4674, 78.4346],
+    "munnar": [10.0889, 77.0595],
+    "alleppey": [9.4981, 76.3388],
+    "fort-kochi": [9.9658, 76.2421],
+    "varkala": [8.7379, 76.7163],
+    "coorg": [12.3375, 75.8069],
+    "mysore": [12.2958, 76.6394],
+    "hampi": [15.3350, 76.4600],
+    "ooty": [11.4102, 76.6950],
+    "madurai": [9.9195, 78.1193],
+    "tirupati": [13.6288, 79.4192],
+    "puducherry": [11.9416, 79.8083],
+    "andaman-nicobar": [11.6234, 92.7265],
+    "darjeeling": [27.0410, 88.2663],
+    "kolkata": [22.5726, 88.3639],
+    "sundarbans": [21.9497, 89.1833],
+    "puri-konark": [19.8135, 85.8312],
+    "gangtok": [27.3314, 88.6138],
+    "kaziranga": [26.5775, 93.1711],
+    "shillong": [25.5788, 91.8933],
+    "cherrapunji": [25.2702, 91.7323],
+    "tawang": [27.5861, 91.8594]
+  };
+
+  window.INDIA_DESTINATIONS.forEach((dest) => {
+    const pair = COORDS_BY_ID[dest.id];
+    if (pair) {
+      dest.lat = pair[0];
+      dest.lon = pair[1];
+    }
+  });
+})();
 
