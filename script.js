@@ -7,18 +7,8 @@
   "use strict";
 
   // ------------------------------------------------------------------------
-  // 1. Dataset, Currency Rates, MakeMyTrip Affiliate Links & Storage Keys
+  // 1. Dataset, Currency Rates & Storage Keys
   // ------------------------------------------------------------------------
-  const MAKEMYTRIP_AFFILIATE_LINK = "https://bitli.in/D61BbJr";
-  const MAKEMYTRIP_FALLBACK_LINK = "https://www.makemytrip.com/";
-
-  function getMakeMyTripBookingUrl() {
-    const configured = typeof MAKEMYTRIP_AFFILIATE_LINK === "string" ? MAKEMYTRIP_AFFILIATE_LINK.trim() : "";
-    if (!configured || /placeholder|your_|paste_/i.test(configured) || !/^https?:\/\//i.test(configured)) {
-      return MAKEMYTRIP_FALLBACK_LINK;
-    }
-    return configured;
-  }
 
   const DESTINATIONS = Array.isArray(window.INDIA_DESTINATIONS) ? window.INDIA_DESTINATIONS : [];
 
@@ -193,7 +183,7 @@
     itineraryList: document.getElementById("itinerary-list"),
     itinerarySaveBtn: document.getElementById("itinerary-save-btn"),
     itineraryCopyBtn: document.getElementById("itinerary-copy-btn"),
-    itineraryMmtBottomBtn: document.getElementById("itinerary-mmt-bottom-btn"),
+    itineraryConfirmRouteBtn: document.getElementById("itinerary-confirm-route-btn"),
     copyItineraryBtn: document.getElementById("copy-itinerary-btn"),
     printItineraryBtn: document.getElementById("print-itinerary-btn"),
     saveItineraryBtn: document.getElementById("save-itinerary-btn"),
@@ -1803,11 +1793,6 @@
       })
       .join("");
 
-    const mmtUrl = getMakeMyTripBookingUrl();
-    if (els.itineraryMmtBottomBtn) {
-      els.itineraryMmtBottomBtn.href = mmtUrl;
-    }
-
     const routePairText = `${origin.shortName} &rarr; ${dest.name}`;
     const breakdownItems = [
       {
@@ -1853,20 +1838,18 @@
                 </div>
                 <span class="breakdown-amount">${formatINR(c.amount)}</span>
               </div>
-              <div class="mmt-inline-partner">
-                <div class="mmt-partner-meta">
-                  <span class="mmt-route-chip">${routePairText}</span>
-                  <small class="mmt-partner-note">Official MakeMyTrip partner &bull; No extra cost</small>
+              <div class="route-inline-cta">
+                <div class="route-cta-meta">
+                  <span class="route-cta-chip">${routePairText}</span>
+                  <small class="route-cta-note">${modeNames[travelMode]} &bull; ${routeKm.toLocaleString("en-IN")} km route</small>
                 </div>
-                <a
-                  id="budget-mmt-btn"
-                  href="${mmtUrl}"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="btn btn-sm mmt-cta-btn"
+                <button
+                  id="budget-confirm-route-btn"
+                  type="button"
+                  class="btn btn-sm route-cta-btn"
                 >
-                  Book via MakeMyTrip &rarr;
-                </a>
+                  Confirm Route &amp; Plan &rarr;
+                </button>
               </div>
             </div>
           `;
@@ -1959,19 +1942,17 @@
               day.dayNumber === 1
                 ? `
               <div class="day-transit-partner">
-                <div class="mmt-partner-meta">
-                  <span class="mmt-route-chip">${routePairText} (${routeKm.toLocaleString("en-IN")} km)</span>
-                  <small class="mmt-partner-note">Official MakeMyTrip partner &bull; No extra cost</small>
+                <div class="route-cta-meta">
+                  <span class="route-cta-chip">${routePairText} (${routeKm.toLocaleString("en-IN")} km)</span>
+                  <small class="route-cta-note">${modeNames[travelMode]} &bull; Day 1 arrival &amp; transit</small>
                 </div>
-                <a
-                  id="itinerary-day1-mmt-btn"
-                  href="${mmtUrl}"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="btn btn-sm mmt-cta-btn"
+                <button
+                  id="itinerary-day1-confirm-btn"
+                  type="button"
+                  class="btn btn-sm route-cta-btn"
                 >
-                  Book via MakeMyTrip &rarr;
-                </a>
+                  Book Tickets &rarr;
+                </button>
               </div>
             `
                 : ""
@@ -2346,7 +2327,7 @@
       });
     });
 
-    // Direct MakeMyTrip Ticket Booking Widget
+    // Direct In-App Route & Ticket Planning Widget
     if (els.bookingFromInput) {
       els.bookingFromInput.addEventListener("input", () => {
         state.bookingFromEdited = els.bookingFromInput.value.trim().length > 0;
@@ -2395,16 +2376,46 @@
 
         const shortFrom = fromVal.split(",")[0].trim();
         const shortTo = toVal.split(",")[0].trim();
-        showToast(`Opening MakeMyTrip for ${shortFrom} → ${shortTo} on ${formattedDate}...`);
+        setPlannerVisibility(true, { scroll: true, syncFromBooking: true });
+        setSectionExpanded(els.budgetCompactCard, els.budgetExpandedPanel, true);
+        setSectionExpanded(els.itineraryCompactCard, els.itineraryExpandedPanel, true);
+        showToast(`Route selected: ${shortFrom} → ${shortTo} on ${formattedDate}`);
+      });
+    }
 
-        const externalUrl = getMakeMyTripBookingUrl();
-        const anchor = document.createElement("a");
-        anchor.href = externalUrl;
-        anchor.target = "_blank";
-        anchor.rel = "noopener noreferrer";
-        document.body.appendChild(anchor);
-        anchor.click();
-        anchor.remove();
+    if (els.breakdownGrid) {
+      els.breakdownGrid.addEventListener("click", (e) => {
+        if (e.target.closest("#budget-confirm-route-btn")) {
+          setSectionExpanded(els.itineraryCompactCard, els.itineraryExpandedPanel, true);
+          if (els.itineraryExpandedPanel) {
+            els.itineraryExpandedPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          }
+          showToast("Day-Wise Smart Itinerary synced for your route.");
+        }
+      });
+    }
+
+    if (els.itineraryList) {
+      els.itineraryList.addEventListener("click", (e) => {
+        if (e.target.closest("#itinerary-day1-confirm-btn")) {
+          setSectionExpanded(els.budgetCompactCard, els.budgetExpandedPanel, true);
+          if (els.budgetExpandedPanel) {
+            els.budgetExpandedPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          }
+          showToast("Transit & full INR route breakdown ready.");
+        }
+      });
+    }
+
+    if (els.itineraryConfirmRouteBtn) {
+      els.itineraryConfirmRouteBtn.addEventListener("click", () => {
+        const origin = getSelectedOrigin();
+        const dest = DESTINATIONS.find((d) => d.id === els.calcDest.value) || DESTINATIONS[0];
+        setSectionExpanded(els.budgetCompactCard, els.budgetExpandedPanel, true);
+        if (els.budgetExpandedPanel) {
+          els.budgetExpandedPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+        showToast(`Route confirmed: ${origin.shortName} → ${dest.name}`);
       });
     }
 
