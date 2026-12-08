@@ -1,549 +1,17 @@
 /* ==========================================================================
    YatraPulse India — Interactive Smart Tourism Application (Pure JS)
+   Reads destination dataset from destinations.js (window.INDIA_DESTINATIONS)
    ========================================================================== */
 
 (() => {
   "use strict";
 
   // ------------------------------------------------------------------------
-  // 1. Curated Indian Destinations Dataset
+  // 1. Dataset, Currency Rates & Storage Keys
   // ------------------------------------------------------------------------
-  const DESTINATIONS = [
-    {
-      id: "rishikesh",
-      name: "Rishikesh",
-      state: "Uttarakhand",
-      category: "himalayas",
-      categoryLabel: "Himalayas",
-      summary: "Spiritual Ganga ghats, Himalayan foothills, certified eco-ashrams, and white-water river trails.",
-      tags: ["Yoga & Wellness", "River Rafting", "Plastic-Free Ghats"],
-      crowdPercent: 52,
-      quietWindow: "06:00 – 09:00 AM",
-      hourlyCrowd: [24, 48, 65, 58, 76, 38],
-      ecoScore: 4.7,
-      ecoHighlight: "Zero single-use plastic ghat zones & solar hostels",
-      bestSeason: "Sep – Nov, Feb – Apr",
-      palette: ["#0f4c5c", "#1b7f79", "#e39d5c"],
-      motif: "mountains-river",
-      tierRates: {
-        backpacker: { stay: 700, food: 550, transit: 350, activity: 500 },
-        comfort: { stay: 2600, food: 1200, transit: 900, activity: 1100 },
-        luxury: { stay: 7800, food: 2600, transit: 2200, activity: 2400 }
-      },
-      ecoInsights: [
-        "Walk or rent an e-bicycle between Tapovan, Laxman Jhula, and Ram Jhula.",
-        "Carry a refillable steel bottle—filtered water ATMs operate near Triveni Ghat.",
-        "Choose certified low-impact rafting operators who run riverbank cleanups."
-      ],
-      days: [
-        {
-          title: "Ghats, Ashram Trails & Evening Aarti",
-          morning: "Sunrise riverside meditation near Swarg Ashram and heritage walk across Ram Jhula.",
-          afternoon: "Organic sattvic lunch in Tapovan followed by the Beatles Ashram (Chaurasi Kutia) mural trail.",
-          evening: "Attend Parmarth Niketan Ganga Aarti from the quieter eastern steps.",
-          crowdTip: "Arrive at Triveni/Parmarth steps 35 mins early to avoid walkway bottlenecks."
-        },
-        {
-          title: "Himalayan Rapids & Waterfall Trek",
-          morning: "Guided 16 km Shivpuri-to-Nim Beach rafting stretch with certified river guides.",
-          afternoon: "Hike the shaded forest trail to Neer Garh Waterfall and enjoy local garhwali thali.",
-          evening: "Sunset herbal tea overlooking the emerald Ganga bend at Lakshman Jhula.",
-          crowdTip: "Start Neer Garh trek before 8:30 AM for peaceful plunge pools."
-        },
-        {
-          title: "Kunjapuri Sunrise & Craft Village",
-          morning: "Pre-dawn EV drive to Kunjapuri Devi Temple for panoramic snow-peak sunrise views.",
-          afternoon: "Visit local handloom & Ayurvedic herb workshops in Muniki Reti.",
-          evening: "Sound-healing or restorative yoga session by the river.",
-          crowdTip: "Weekday mornings at Kunjapuri see 60% fewer vehicles than weekends."
-        },
-        {
-          title: "Rajaji Buffer Forest & Slow Farewell",
-          morning: "Early bird-watching safari along the Chilla range buffer of Rajaji National Park.",
-          afternoon: "Riverside cafe journaling and eco-souvenir shopping (copperware & beeswax balms).",
-          evening: "Depart via Haridwar electric shuttle or Dehradun Airport.",
-          crowdTip: "Book the 6:30 AM forest gate entry for peak wildlife sightings and cool air."
-        }
-      ]
-    },
-    {
-      id: "jaipur",
-      name: "Jaipur",
-      state: "Rajasthan",
-      category: "heritage",
-      categoryLabel: "Heritage",
-      summary: "Pink City palaces, astronomical observatories, stepwells, and artisan block-printing clusters.",
-      tags: ["UNESCO Heritage", "Stepwells", "Craft Trails"],
-      crowdPercent: 74,
-      quietWindow: "07:30 – 09:30 AM",
-      hourlyCrowd: [30, 68, 84, 79, 72, 42],
-      ecoScore: 4.3,
-      ecoHighlight: "Jaipur Metro & heritage walk loops cut old-city congestion",
-      bestSeason: "Oct – Mar",
-      palette: ["#7f2f2b", "#d45b27", "#f2b880"],
-      motif: "palace-arches",
-      tierRates: {
-        backpacker: { stay: 800, food: 600, transit: 400, activity: 550 },
-        comfort: { stay: 3200, food: 1400, transit: 1000, activity: 1200 },
-        luxury: { stay: 11500, food: 3400, transit: 2600, activity: 2800 }
-      },
-      ecoInsights: [
-        "Use Jaipur Metro from Sindhi Camp/Civil Lines to Badi Chaupar to skip walled-city traffic.",
-        "Support authentic Bagru & Sanganer natural-dye block printers directly.",
-        "Combine Amber Fort with nearby Panna Meena Ka Kund on foot to reduce cab idling."
-      ],
-      days: [
-        {
-          title: "Amber Fort, Stepwells & Jal Mahal",
-          morning: "Enter Amber Fort right at opening (8:00 AM) and walk down to Panna Meena Ka Kund stepwell.",
-          afternoon: "Rajasthani thali lunch and visit Anokhi Museum of Hand Printing in Amber village.",
-          evening: "Golden-hour stroll along Man Sagar Lake overlooking Jal Mahal.",
-          crowdTip: "Enter Amber via Suraj Pol early; tour coaches peak between 10:30 AM and 2:00 PM."
-        },
-        {
-          title: "Walled City Palaces & Jantar Mantar",
-          morning: "Photograph Hawa Mahal at soft 7:30 AM light before Johari Bazaar opens, then City Palace.",
-          afternoon: "Explore Jantar Mantar sundials and sip kulhad lassi in Bapu Bazaar lanes.",
-          evening: "Sunset climb up Nahargarh Fort ramparts for sweeping Pink City lights.",
-          crowdTip: "Metro to Badi Chaupar saves 35 minutes over autos during midday bazaar hours."
-        },
-        {
-          title: "Sanganer Craft Clusters & Albert Hall",
-          morning: "Hands-on natural indigo block-printing and handmade paper workshop in Sanganer.",
-          afternoon: "Visit Jawahar Kala Kendra cultural center and enjoy slow Rajasthani spice tasting.",
-          evening: "Illuminated exterior walk around Albert Hall Museum & Central Park.",
-          crowdTip: "Central Park walking track is calmest after 5:30 PM with zero vehicular noise."
-        },
-        {
-          title: "Galtaji Ridge & Local Bazaars",
-          morning: "Morning trek up to Galtaji Sun Temple ridge overlooking the Aravalli hills.",
-          afternoon: "Browse Tripolia Bazaar for lac bangles and blue pottery from GI-tagged studios.",
-          evening: "Farewell rooftop dinner with folk music in C-Scheme.",
-          crowdTip: "Composite ASI ticket covers 5 monuments and eliminates repeated ticket queues."
-        }
-      ]
-    },
-    {
-      id: "munnar",
-      name: "Munnar",
-      state: "Kerala",
-      category: "hills",
-      categoryLabel: "Hills & Tea",
-      summary: "Rolling Western Ghats tea estates, cloud forests, spice gardens, and Nilgiri tahr habitats.",
-      tags: ["Tea Trails", "Biodiversity", "Cool Mist"],
-      crowdPercent: 31,
-      quietWindow: "06:30 – 10:00 AM",
-      hourlyCrowd: [18, 32, 45, 38, 34, 20],
-      ecoScore: 4.9,
-      ecoHighlight: "Community-managed biodiversity trails & organic tea estates",
-      bestSeason: "Sep – May",
-      palette: ["#134e3a", "#1f7a5c", "#95d5b2"],
-      motif: "tea-hills",
-      tierRates: {
-        backpacker: { stay: 850, food: 550, transit: 450, activity: 450 },
-        comfort: { stay: 3100, food: 1250, transit: 1100, activity: 1000 },
-        luxury: { stay: 9200, food: 2700, transit: 2400, activity: 2200 }
-      },
-      ecoInsights: [
-        "Hire local forest-department trained naturalists for Meesapulimala or Lakshmi Hills.",
-        "Buy single-origin orthodox tea directly from estate outlets to cut packaging waste.",
-        "Stick to marked trails inside Eravikulam to protect endemic Nilgiri tahr grasslands."
-      ],
-      days: [
-        {
-          title: "Lakshmi Hills Ridge & Tea Museum",
-          morning: "Guided ridge walk through mist-drenched Lakshmi Hills tea slopes.",
-          afternoon: "Kerala sadya lunch and tea-processing tour at Lockhart or Tata Tea Museum.",
-          evening: "Spice-garden walk (cardamom, black pepper, vanilla) near Chithirapuram.",
-          crowdTip: "Lakshmi Hills ridge stays under 20% capacity before 9:30 AM."
-        },
-        {
-          title: "Eravikulam Shola & Mattupetty Valley",
-          morning: "Early shuttle inside Eravikulam National Park to spot Nilgiri tahr on the plateau.",
-          afternoon: "Scenic drive past Mattupetty Dam and Kundala Lake eucalyptus groves.",
-          evening: "Traditional Kathakali or Kalaripayattu cultural showcase in town.",
-          crowdTip: "Book Eravikulam online passes in advance to skip the 9:30 AM counter queue."
-        },
-        {
-          title: "Top Station Clouds & Vattavada Farms",
-          morning: "Sunrise viewpoint at Top Station looking out over the Tamil Nadu plains.",
-          afternoon: "Visit terraced organic vegetable & strawberry farms in quiet Vattavada village.",
-          evening: "Bonfire dinner with Malabar parotta and slow-roasted pepper curry.",
-          crowdTip: "Vattavada sees under a quarter of Munnar town's tourist footfall."
-        },
-        {
-          title: "Attukad Waterfalls & Blossom Walk",
-          morning: "Morning birding along Attukad Waterfall valley road.",
-          afternoon: "Pack single-estate cardamom & honey before heading down toward Kochi/Aluva.",
-          evening: "Scenic descent through Cheeyappara waterfall viewpoint.",
-          crowdTip: "Depart before noon to enjoy clear visibility prior to afternoon hill mist."
-        }
-      ]
-    },
-    {
-      id: "leh",
-      name: "Leh",
-      state: "Ladakh",
-      category: "himalayas",
-      categoryLabel: "Himalayas",
-      summary: "High-altitude monasteries, glacial lakes, solar-heated mud homestays, and stark trans-Himalayan passes.",
-      tags: ["High Altitude", "Solar Stays", "Monasteries"],
-      crowdPercent: 38,
-      quietWindow: "07:00 – 10:30 AM",
-      hourlyCrowd: [20, 38, 49, 44, 39, 22],
-      ecoScore: 4.8,
-      ecoHighlight: "Passive-solar ladakhi homestays & glacier-water conservation",
-      bestSeason: "May – Sep",
-      palette: ["#1d3557", "#457b9d", "#e9c46a"],
-      motif: "ladakh-peaks",
-      tierRates: {
-        backpacker: { stay: 1000, food: 650, transit: 900, activity: 550 },
-        comfort: { stay: 3600, food: 1450, transit: 2100, activity: 1100 },
-        luxury: { stay: 10800, food: 3100, transit: 3800, activity: 2400 }
-      },
-      ecoInsights: [
-        "Spend Day 1 resting at 3,500m to acclimatize—stay hydrated and avoid single-use plastic bottles.",
-        "Refill at Dzomsa water stations in Leh Main Market instead of buying bottled water.",
-        "Stay in family-run solar homestays in Sham Valley or Nubra to keep tourism revenue local."
-      ],
-      days: [
-        {
-          title: "Acclimatization & Old Leh Heritage",
-          morning: "Slow arrival, warm butter tea or ginger-lemon-honey, and mandatory high-altitude rest.",
-          afternoon: "Gentle stroll through Leh Old Town mud-brick alleys and Central Asian Museum.",
-          evening: "Sunset from Shanti Stupa overlooking the Indus valley ring of peaks.",
-          crowdTip: "Take taxis only up to Shanti Stupa base or climb slowly on Day 1 evening."
-        },
-        {
-          title: "Indus Valley Monasteries",
-          morning: "Attend early morning prayer chants at Thiksey Monastery (6:30 AM).",
-          afternoon: "Visit Hemis Monastery museum and solar-powered Druk White Lotus School.",
-          evening: "Local Ladakhi skyu & thukpa dinner at a women-run cooperative kitchen.",
-          crowdTip: "Thiksey dawn prayers are serene and virtually tour-bus free."
-        },
-        {
-          title: "Khardung La & Nubra Sand Dunes",
-          morning: "Cross Khardung La pass into green-and-silver Nubra Valley via shared EV/carpool.",
-          afternoon: "Explore Diskit Monastery's Maitreya statue and Hunder river dunes.",
-          evening: "Stargazing under Bortle-1 dark skies from an apricot-orchard homestay.",
-          crowdTip: "Leave Leh by 7:00 AM to cross Khardung La before convoy traffic."
-        },
-        {
-          title: "Pangong Tso & Changthang Reflections",
-          morning: "Drive the Shyok river route to sapphire Pangong Lake.",
-          afternoon: "Shoreline walk at Spangmik away from the central photo stands.",
-          evening: "Return via Chang La or overnight in eco-tents with zero-waste protocols.",
-          crowdTip: "Walk 1 km past the main parking zone along Pangong for total solitude."
-        }
-      ]
-    },
-    {
-      id: "hampi",
-      name: "Hampi",
-      state: "Karnataka",
-      category: "heritage",
-      categoryLabel: "Heritage",
-      summary: "Surreal boulder landscapes, 14th-century Vijayanagara stone temples, and serene Tungabhadra coracles.",
-      tags: ["UNESCO Ruins", "Cycling Trails", "Boulders"],
-      crowdPercent: 26,
-      quietWindow: "06:00 – 09:30 AM",
-      hourlyCrowd: [14, 28, 38, 30, 36, 18],
-      ecoScore: 4.8,
-      ecoHighlight: "Zero-emission bicycle & e-rickshaw heritage circuit",
-      bestSeason: "Oct – Feb",
-      palette: ["#6b3e26", "#c46d3b", "#e8b86d"],
-      motif: "stone-ruins",
-      tierRates: {
-        backpacker: { stay: 700, food: 500, transit: 300, activity: 400 },
-        comfort: { stay: 2500, food: 1100, transit: 700, activity: 850 },
-        luxury: { stay: 7400, food: 2300, transit: 1800, activity: 1900 }
-      },
-      ecoInsights: [
-        "Rent a geared bicycle or e-bike—Hampi's temple circuit spans just 8 km of flat lanes.",
-        "Use battery-operated shuttles inside the Vittala Temple zone.",
-        "Carry sun hats and refillable flasks; shade is sparse among granite boulders."
-      ],
-      days: [
-        {
-          title: "Virupaksha Core & Hemakuta Sunset",
-          morning: "Explore Virupaksha Temple gopuram and historic Hampi Bazaar colonnade.",
-          afternoon: "Ride past Krishna Temple, Lakshmi Narasimha monolith, and Badavilinga.",
-          evening: "Climb Hemakuta Hill granite slabs for golden-hour views over temple spires.",
-          crowdTip: "Hemakuta Hill offers sunset views comparable to Matanga with far fewer steps."
-        },
-        {
-          title: "Vittala Stone Chariot & Royal Enclosure",
-          morning: "Cycle along the Tungabhadra river path to Vittala Temple's musical pillars.",
-          afternoon: "Visit Lotus Mahal, Elephant Stables, and Queen's Bath in the Royal Enclosure.",
-          evening: "Traditional North Karnataka jolada rotti meal in Kamalapura.",
-          crowdTip: "Vittala Temple opens at 8:30 AM—early visitors hear the stone echoes in quiet."
-        },
-        {
-          title: "Anegundi Heritage Village & Coracles",
-          morning: "Cross to Anegundi across the river and wander banana-fibre craft collectives.",
-          afternoon: "Coracle float near Sanapur reservoir and boulder-cave exploration.",
-          evening: "Climb Anjanadri or Matanga Hill for panoramic 360-degree dusk light.",
-          crowdTip: "Anegundi side remains peaceful even on long weekends."
-        },
-        {
-          title: "Daroji Bear Sanctuary & Departure",
-          morning: "Visit nearby Daroji Sloth Bear Sanctuary watchtower in the dry scrub forest.",
-          afternoon: "Slow South Indian filter coffee & museum stop before Hospet train station.",
-          evening: "Board overnight eco-friendly sleeper train back toward Bengaluru/Hyderabad.",
-          crowdTip: "Overnight trains from Hosapete Junction minimize intercity carbon footprint."
-        }
-      ]
-    },
-    {
-      id: "varkala",
-      name: "Varkala",
-      state: "Kerala",
-      category: "coast",
-      categoryLabel: "Coast & Wildlife",
-      summary: "Dramatic red laterite cliffs above the Arabian Sea, mindful surf schools, and quiet backwater mangroves.",
-      tags: ["Cliff Beaches", "Ayurveda", "Mangrove Kayaks"],
-      crowdPercent: 44,
-      quietWindow: "06:00 – 09:00 AM",
-      hourlyCrowd: [22, 39, 48, 42, 61, 35],
-      ecoScore: 4.5,
-      ecoHighlight: "Blue-flag beach cleanups & low-rise cliffside eco-cottages",
-      bestSeason: "Oct – Mar",
-      palette: ["#0c4a6e", "#0284c7", "#f59e0b"],
-      motif: "coastal-cliffs",
-      tierRates: {
-        backpacker: { stay: 800, food: 600, transit: 350, activity: 500 },
-        comfort: { stay: 2900, food: 1300, transit: 800, activity: 1050 },
-        luxury: { stay: 8400, food: 2600, transit: 1900, activity: 2200 }
-      },
-      ecoInsights: [
-        "Walk the 2 km North Cliff pedestrian promenade instead of hiring autos.",
-        "Use reef-safe mineral sunscreen before surfing at Papanasam or Black Beach.",
-        "Support local fishermen cooperatives running dawn mangrove kayak tours at Paravur."
-      ],
-      days: [
-        {
-          title: "North Cliff Walk & Surf Session",
-          morning: "Beginner surf lesson at Papanasam Beach when waves are clean and uncrowded.",
-          afternoon: "Fresh coastal seafood or vegan thali on the cliff and Ayurvedic oil massage.",
-          evening: "Watch the sun dip into the Arabian Sea from Edava/Odayam quiet beach.",
-          crowdTip: "Odayam Beach (1.5 km north) has 70% less footfall than main Papanasam."
-        },
-        {
-          title: "Paravur Backwaters & Mangrove Kayaking",
-          morning: "Sunrise kayak through calm Munroe/Paravur mangrove tunnels.",
-          afternoon: "Visit golden Kappil Beach spit where backwaters meet the ocean.",
-          evening: "Acoustic cliffside dinner and local toddy-shop-style appam & stew.",
-          crowdTip: "Dawn kayak tours (6:30 AM) catch kingfishers before midday heat."
-        },
-        {
-          title: "Anjengo Fort & Lighthouse Heritage",
-          morning: "Cycle south to 17th-century Anchuthengu (Anjengo) Fort and lighthouse.",
-          afternoon: "Explore Sivagiri Mutt hilltop gardens and relax in cliffside hammocks.",
-          evening: "Catch an eco-conscious sunset yoga flow on the laterite bluff.",
-          crowdTip: "Anjengo Fort sees minimal crowds and rich colonial coastal history."
-        },
-        {
-          title: "Black Beach Morning & Rail Departure",
-          morning: "Quiet walk on mineral-rich Black Sand Beach and cliffside cold-brew coffee.",
-          afternoon: "Visit local handwoven coir craft shops near Varkala Sivagiri station.",
-          evening: "Board coastal express train directly from Varkala station.",
-          crowdTip: "Varkala railway station is just 10 mins by e-auto from the cliff."
-        }
-      ]
-    },
-    {
-      id: "coorg",
-      name: "Coorg",
-      state: "Karnataka",
-      category: "hills",
-      categoryLabel: "Hills & Tea",
-      summary: "Shade-grown Arabica coffee estates, misty Kodagu peaks, sacred groves, and heritage farmstays.",
-      tags: ["Coffee Estates", "Farmstays", "Waterfalls"],
-      crowdPercent: 46,
-      quietWindow: "06:30 – 09:30 AM",
-      hourlyCrowd: [19, 41, 56, 51, 45, 24],
-      ecoScore: 4.6,
-      ecoHighlight: "Bird-friendly shade coffee estates & rainwater harvesting stays",
-      bestSeason: "Oct – Apr",
-      palette: ["#1b4332", "#2d6a4f", "#d8a47f"],
-      motif: "tea-hills",
-      tierRates: {
-        backpacker: { stay: 850, food: 550, transit: 450, activity: 450 },
-        comfort: { stay: 3100, food: 1250, transit: 1050, activity: 950 },
-        luxury: { stay: 9500, food: 2800, transit: 2300, activity: 2100 }
-      },
-      ecoInsights: [
-        "Pick working coffee estates with native canopy trees—they shelter 200+ bird species.",
-        "Avoid feeding wildlife along forest roads near Nagarhole and Dubare.",
-        "Taste hyper-local Kodava bamboo-shoot curry and wild honey."
-      ],
-      days: [
-        {
-          title: "Estate Walk & Madikeri Heritage",
-          morning: "Guided bean-to-cup walk through a shade-grown Arabica & pepper plantation.",
-          afternoon: "Authentic Kodava lunch followed by Madikeri Fort & Omkareshwara Temple.",
-          evening: "Misty valley sunset from Raja's Seat garden.",
-          crowdTip: "Visit Raja's Seat at sunrise for mist-filled valleys and near-zero crowds."
-        },
-        {
-          title: "Tadiandamol Peak & Waterfall Trail",
-          morning: "Guided trek up Tadiandamol, Coorg's highest peak, through shola grasslands.",
-          afternoon: "Cool off near Chelavara Waterfall and rest at a heritage ainmane homestay.",
-          evening: "Coffee roasting demo and star-lit estate dinner.",
-          crowdTip: "Start Tadiandamol trailhead by 7:15 AM to finish before afternoon clouds."
-        },
-        {
-          title: "Bylakuppe & Cauvery Riverfront",
-          morning: "Peaceful morning visit to Namdroling Monastery (Golden Temple) in Bylakuppe.",
-          afternoon: "Kaveri Nisargadhama bamboo island nature walk.",
-          evening: "Explore Madikeri spice market for cardamom, kokum, and roast coffee.",
-          crowdTip: "Bylakuppe prayer hall is serene during 9:00 AM chanting."
-        },
-        {
-          title: "Mandalpatti Ridge & Slow Return",
-          morning: "Early jeep climb to Mandalpatti emerald ridge above Pushpagiri reserve.",
-          afternoon: "Final filter-kaapi stop overlooking Abbey Falls valley.",
-          evening: "Head toward Mysuru via eco-bus or carpool.",
-          crowdTip: "Mandalpatti entry at 6:30 AM avoids weekend jeep queues."
-        }
-      ]
-    },
-    {
-      id: "kaziranga",
-      name: "Kaziranga",
-      state: "Assam",
-      category: "coast",
-      categoryLabel: "Coast & Wildlife",
-      summary: "Floodplain grasslands home to the Indian one-horned rhinoceros, Brahmaputra islets, and Assamese eco-lodges.",
-      tags: ["Wildlife Safari", "UNESCO Park", "Community Eco-Lodges"],
-      crowdPercent: 29,
-      quietWindow: "06:00 – 09:00 AM",
-      hourlyCrowd: [15, 34, 42, 26, 39, 16],
-      ecoScore: 4.9,
-      ecoHighlight: "Anti-poaching conservation tourism & zero-plastic park gates",
-      bestSeason: "Nov – Apr",
-      palette: ["#264653", "#2a9d8f", "#e9c46a"],
-      motif: "wildlife-grassland",
-      tierRates: {
-        backpacker: { stay: 900, food: 550, transit: 600, activity: 950 },
-        comfort: { stay: 3300, food: 1200, transit: 1300, activity: 1700 },
-        luxury: { stay: 9800, food: 2600, transit: 2500, activity: 3100 }
-      },
-      ecoInsights: [
-        "Split jeep safaris across Central (Kohora) and Western (Bagori) ranges to disperse vehicle density.",
-        "Support Kaziranga Orchid Park & local Mising handloom weavers.",
-        "Observe strict silence and 20 km/h speed limits near wildlife corridors."
-      ],
-      days: [
-        {
-          title: "Kohora Central Range & Orchid Park",
-          morning: "Dawn jeep safari across Mihimukh tall elephant-grass wetlands.",
-          afternoon: "Assamese Khar & Masor Tenga lunch, then Kaziranga Orchid & Biodiversity Park.",
-          evening: "Bihu folk dance and community dinner at a bamboo eco-lodge.",
-          crowdTip: "First jeep slot (7:00 AM) offers misty light and active rhino grazing."
-        },
-        {
-          title: "Bagori Western Range & Tea Gardens",
-          morning: "Western Range wetland trail known for swamp deer, wild buffalo, and rhinos.",
-          afternoon: "Walk through nearby Hathikhuli organic tea estate.",
-          evening: "Sunset birding along Panbari reserve forest edge.",
-          crowdTip: "Bagori afternoon safari has fewer jeeps than Kohora."
-        },
-        {
-          title: "Burapahar Hills & Brahmaputra",
-          morning: "Hike the rugged Burapahar range trails for Hoolock gibbon calls.",
-          afternoon: "Drive to Silghat river ghat to watch the mighty Brahmaputra river dolphins.",
-          evening: "Visit Karbi and Mising village craft cooperatives.",
-          crowdTip: "Burapahar is the quietest of Kaziranga's four zones (<20% occupancy)."
-        },
-        {
-          title: "Agoratoli Birding & Departure",
-          morning: "Eastern Range (Agoratoli) dawn birding for pelicans, eagles, and migratory waterfowl.",
-          afternoon: "Pick up organic black rice and Assam orthodox tea before Guwahati transfer.",
-          evening: "Scenic highway drive along green hills back to Guwahati.",
-          crowdTip: "Agoratoli is a paradise for photographers wanting peaceful wetland frames."
-        }
-      ]
-    }
-  ];
+  const DESTINATIONS = Array.isArray(window.INDIA_DESTINATIONS) ? window.INDIA_DESTINATIONS : [];
 
-  // ------------------------------------------------------------------------
-  // 1b. Destination Weather Profiles & Reference Currency Rates
-  // ------------------------------------------------------------------------
-  const WEATHER_BY_ID = {
-    rishikesh: {
-      humidity: "54%",
-      terrain: "Foothills • 372m",
-      seasons: {
-        peak: { label: "Peak (Oct–Mar)", minC: 11, maxC: 24, cond: "Crisp & Sunny", note: "Clear Himalayan mornings, cool riverside nights; pack a light fleece." },
-        shoulder: { label: "Shoulder (Apr–Jun)", minC: 21, maxC: 35, cond: "Warm Valley Breeze", note: "Ideal for white-water rafting; carry breathable cottons & sun protection." },
-        monsoon: { label: "Monsoon (Jul–Sep)", minC: 23, maxC: 31, cond: "Lush & Rainy", note: "Rafting closes seasonally; focus on yoga ashrams and cafe retreats." }
-      }
-    },
-    jaipur: {
-      humidity: "38%",
-      terrain: "Semi-Arid • 431m",
-      seasons: {
-        peak: { label: "Peak (Nov–Feb)", minC: 10, maxC: 25, cond: "Pleasant Sunshine", note: "Prime fort-walking weather with cool desert evenings." },
-        shoulder: { label: "Shoulder (Mar, Oct)", minC: 19, maxC: 34, cond: "Dry & Warm", note: "Visit Amber & Nahargarh before 9:30 AM to beat midday sun." },
-        monsoon: { label: "Monsoon (Jul–Sep)", minC: 25, maxC: 34, cond: "Light Showers", note: "Aravalli hills turn green around Amber; great off-peak hotel rates." }
-      }
-    },
-    munnar: {
-      humidity: "74%",
-      terrain: "Tea Hills • 1,532m",
-      seasons: {
-        peak: { label: "Peak (Dec–Feb)", minC: 9, maxC: 21, cond: "Misty & Crisp", note: "Frosty mornings on Top Station; bring a warm jacket." },
-        shoulder: { label: "Shoulder (Mar–May, Sep–Nov)", minC: 14, maxC: 25, cond: "Clear Shola Skies", note: "Best visibility for Lakshmi Hills treks and Nilgiri tahr spotting." },
-        monsoon: { label: "Monsoon (Jun–Aug)", minC: 15, maxC: 21, cond: "Heavy Mist & Rain", note: "Dramatic waterfalls and zero crowds; pack waterproof shoes." }
-      }
-    },
-    leh: {
-      humidity: "28%",
-      terrain: "High Altitude • 3,524m",
-      seasons: {
-        peak: { label: "Peak (Jun–Aug)", minC: 8, maxC: 24, cond: "Bright Alpine Sun", note: "All mountain passes open; strong UV—use SPF 50+ and hydrate." },
-        shoulder: { label: "Shoulder (May, Sep)", minC: 2, maxC: 17, cond: "Crisp & Quiet", note: "Golden poplar trees in September and far fewer vehicles at Pangong." },
-        monsoon: { label: "Winter (Oct–Apr)", minC: -14, maxC: 4, cond: "Sub-Zero Snow", note: "High passes close; winter Chadar/frozen-river specialists only." }
-      }
-    },
-    hampi: {
-      humidity: "44%",
-      terrain: "Boulder Plateau • 467m",
-      seasons: {
-        peak: { label: "Peak (Nov–Feb)", minC: 16, maxC: 29, cond: "Warm & Breezy", note: "Best season for all-day cycling across Vittala and Anegundi." },
-        shoulder: { label: "Shoulder (Sep–Oct, Mar)", minC: 21, maxC: 35, cond: "Sunny Plateau", note: "Start temple climbs at 6:30 AM and rest indoors 1–3 PM." },
-        monsoon: { label: "Monsoon (Jul–Aug)", minC: 22, maxC: 31, cond: "Passing Showers", note: "Tungabhadra flows full and granite boulders glow at sunset." }
-      }
-    },
-    varkala: {
-      humidity: "78%",
-      terrain: "Coastal Cliff • 46m",
-      seasons: {
-        peak: { label: "Peak (Nov–Feb)", minC: 23, maxC: 31, cond: "Tropical Breeze", note: "Calm Arabian Sea swells ideal for beginner surfing & cliff walks." },
-        shoulder: { label: "Shoulder (Mar–May, Oct)", minC: 25, maxC: 33, cond: "Warm & Humid", note: "Sunrise mangrove kayaking stays cool; stay hydrated." },
-        monsoon: { label: "Monsoon (Jun–Sep)", minC: 24, maxC: 29, cond: "Coastal Showers", note: "Peak Ayurveda rejuvenation season with quiet cliffside cottages." }
-      }
-    },
-    coorg: {
-      humidity: "72%",
-      terrain: "Coffee Highlands • 1,150m",
-      seasons: {
-        peak: { label: "Peak (Oct–Feb)", minC: 13, maxC: 25, cond: "Cool & Fragrant", note: "Coffee harvest season; clear sunrise views from Mandalpatti." },
-        shoulder: { label: "Shoulder (Mar–May)", minC: 18, maxC: 29, cond: "Warm Mornings", note: "Shade-grown estates stay 4–5°C cooler than nearby plains." },
-        monsoon: { label: "Monsoon (Jun–Sep)", minC: 17, maxC: 23, cond: "Rainforest Mist", note: "Roaring Abbey & Chelavara falls; ideal for slow estate stays." }
-      }
-    },
-    kaziranga: {
-      humidity: "76%",
-      terrain: "Brahmaputra Plain • 78m",
-      seasons: {
-        peak: { label: "Peak (Nov–Feb)", minC: 10, maxC: 24, cond: "Morning Fog & Sun", note: "Misty dawn safaris and high migratory bird counts in Agoratoli." },
-        shoulder: { label: "Shoulder (Mar–Apr)", minC: 17, maxC: 30, cond: "Warm Grasslands", note: "Short burnt grass makes rhino sightings effortless." },
-        monsoon: { label: "Monsoon (May–Oct)", minC: 24, maxC: 32, cond: "Park Closed (Floods)", note: "Core safari ranges close seasonally for Brahmaputra flood cycle." }
-      }
-    }
-  };
+  const REGION_ORDER = ["North", "South", "West", "Central", "East", "Northeast"];
 
   const CURRENCY_RATES = {
     USD: { symbol: "$", rate: 0.0118, name: "US Dollar" },
@@ -565,6 +33,7 @@
   const state = {
     searchQuery: "",
     category: "all",
+    regionOrState: "all",
     crowdFilter: "all",
     sortBy: "recommended",
     theme: "light",
@@ -589,6 +58,7 @@
     metricLastSync: document.getElementById("metric-last-sync"),
     telemetryTip: document.getElementById("telemetry-tip"),
     categoryPills: document.querySelectorAll(".filter-pill"),
+    regionStateFilter: document.getElementById("region-state-filter"),
     crowdFilter: document.getElementById("crowd-filter"),
     sortSelect: document.getElementById("sort-select"),
     resultsCount: document.getElementById("results-count"),
@@ -646,7 +116,7 @@
   let toastTimeout = null;
 
   // ------------------------------------------------------------------------
-  // 3. Formatting & Utility Helpers
+  // 3. Formatting, Icons & Curated Landmark Visuals
   // ------------------------------------------------------------------------
   const inrFormatter = new Intl.NumberFormat("en-IN", {
     style: "currency",
@@ -685,18 +155,39 @@
     }, 2800);
   }
 
-  // Bespoke vector illustration per destination (zero external broken-image risk)
-  function buildScenicSvg(dest) {
-    const [c1, c2, c3] = dest.palette;
-    const gradId = `grad-${dest.id}`;
+  // Generates a reliable curated SVG data-URI image for every destination (zero broken images)
+  function buildScenicImageUri(dest) {
+    const [c1, c2, c3] = dest.palette || ["#1e3a5f", "#0d8a6a", "#f4d5b0"];
+    const gradId = `g_${dest.id.replace(/[^a-z0-9]/gi, "")}`;
     let foreground = "";
 
     switch (dest.motif) {
+      case "taj-dome":
+        foreground = `
+          <rect x="0" y="138" width="400" height="32" fill="${c1}" opacity="0.9"/>
+          <rect x="135" y="128" width="130" height="14" fill="#f8fafc" opacity="0.92"/>
+          <rect x="112" y="84" width="6" height="46" fill="#f8fafc" opacity="0.88"/>
+          <rect x="282" y="84" width="6" height="46" fill="#f8fafc" opacity="0.88"/>
+          <rect x="155" y="92" width="90" height="38" fill="#ffffff" opacity="0.94"/>
+          <path d="M170 92 Q200 44 230 92 Z" fill="#ffffff"/>
+          <path d="M186 130 L186 106 Q200 94 214 106 L214 130 Z" fill="${c1}" opacity="0.72"/>
+        `;
+        break;
+      case "spiritual-ghats":
+        foreground = `
+          <path d="M0 132 L400 132 L400 170 L0 170 Z" fill="${c1}" opacity="0.88"/>
+          <path d="M40 132 L58 84 L76 132 Z" fill="${c2}" opacity="0.9"/>
+          <path d="M105 132 L135 56 L165 132 Z" fill="${c2}"/>
+          <path d="M210 132 L228 82 L246 132 Z" fill="${c2}" opacity="0.88"/>
+          <rect x="0" y="132" width="400" height="8" fill="${c3}" opacity="0.65"/>
+          <path d="M0 152 Q95 144 190 152 T380 152" stroke="${c3}" stroke-width="2" fill="none" opacity="0.65"/>
+        `;
+        break;
       case "mountains-river":
         foreground = `
-          <path d="M0 132 L68 62 L132 108 L215 44 L298 102 L360 66 L400 132 Z" fill="${c2}" opacity="0.72"/>
-          <path d="M0 144 L95 82 L180 124 L268 72 L400 136 L400 170 L0 170 Z" fill="${c1}" opacity="0.88"/>
-          <path d="M160 170 C182 146, 215 138, 250 128 C210 145, 222 158, 245 170 Z" fill="#e0fbfc" opacity="0.65"/>
+          <path d="M0 132 L68 62 L132 108 L215 44 L298 102 L360 66 L400 132 Z" fill="${c2}" opacity="0.74"/>
+          <path d="M0 144 L95 82 L180 124 L268 72 L400 136 L400 170 L0 170 Z" fill="${c1}" opacity="0.9"/>
+          <path d="M158 170 C182 146, 215 138, 250 128 C210 145, 222 158, 245 170 Z" fill="#e0fbfc" opacity="0.7"/>
         `;
         break;
       case "palace-arches":
@@ -718,8 +209,8 @@
         break;
       case "ladakh-peaks":
         foreground = `
-          <path d="M0 128 L75 56 L152 104 L238 38 L322 98 L400 58 L400 170 L0 170 Z" fill="${c2}" opacity="0.8"/>
-          <path d="M196 58 L238 38 L272 64 L245 59 L232 72 Z" fill="#ffffff" opacity="0.78"/>
+          <path d="M0 128 L75 56 L152 104 L238 38 L322 98 L400 58 L400 170 L0 170 Z" fill="${c2}" opacity="0.82"/>
+          <path d="M196 58 L238 38 L272 64 L245 59 L232 72 Z" fill="#ffffff" opacity="0.82"/>
           <path d="M0 138 L400 138 L400 170 L0 170 Z" fill="${c1}" opacity="0.88"/>
           <rect x="82" y="102" width="46" height="36" rx="2" fill="#f8f9fa" opacity="0.9"/>
           <rect x="92" y="92" width="26" height="12" fill="#c1121f" opacity="0.85"/>
@@ -737,7 +228,7 @@
       case "coastal-cliffs":
         foreground = `
           <path d="M0 132 L400 132 L400 170 L0 170 Z" fill="${c2}" opacity="0.86"/>
-          <path d="M0 84 L138 96 L186 136 L0 136 Z" fill="#a84324" opacity="0.92"/>
+          <path d="M0 84 L138 96 L186 136 L0 136 Z" fill="#a84324" opacity="0.9"/>
           <path d="M0 148 Q70 140 140 148 T280 148 T400 148" stroke="#e0f2fe" stroke-width="2.5" fill="none" opacity="0.7"/>
         `;
         break;
@@ -751,20 +242,8 @@
         `;
     }
 
-    return `
-      <svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        <defs>
-          <linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="${c1}" />
-            <stop offset="55%" stop-color="${c2}" />
-            <stop offset="100%" stop-color="${c3}" />
-          </linearGradient>
-        </defs>
-        <rect width="400" height="170" fill="url(#${gradId})" />
-        <circle cx="322" cy="46" r="24" fill="${c3}" opacity="0.75" />
-        ${foreground}
-      </svg>
-    `;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${c1}"/><stop offset="55%" stop-color="${c2}"/><stop offset="100%" stop-color="${c3}"/></linearGradient></defs><rect width="400" height="170" fill="url(#${gradId})"/><circle cx="322" cy="46" r="24" fill="${c3}" opacity="0.75"/>${foreground}</svg>`;
+    return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
   }
 
   // ------------------------------------------------------------------------
@@ -783,6 +262,12 @@
     els.themeToggle.setAttribute("aria-pressed", String(isDark));
     els.themeToggle.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
     localStorage.setItem(STORAGE_KEYS.theme, theme);
+  }
+
+  function setMobileMenu(open) {
+    els.mobileDrawer.hidden = !open;
+    els.mobileMenuBtn.setAttribute("aria-expanded", String(open));
+    els.mobileMenuBtn.setAttribute("aria-label", open ? "Close navigation menu" : "Open navigation menu");
   }
 
   // ------------------------------------------------------------------------
@@ -1012,21 +497,46 @@
     els.savedTripsBtn.setAttribute("aria-expanded", "false");
   }
 
-  function setMobileMenu(open) {
-    els.mobileDrawer.hidden = !open;
-    els.mobileMenuBtn.setAttribute("aria-expanded", String(open));
-    els.mobileMenuBtn.setAttribute("aria-label", open ? "Close navigation menu" : "Open navigation menu");
+  // ------------------------------------------------------------------------
+  // 5. Region/State Dropdown, Filtering, Telemetry & Rendering
+  // ------------------------------------------------------------------------
+  function populateRegionStateFilter() {
+    const regionCounts = {};
+    DESTINATIONS.forEach((d) => {
+      regionCounts[d.region] = (regionCounts[d.region] || 0) + 1;
+    });
+
+    const uniqueStates = [...new Set(DESTINATIONS.map((d) => d.state))].sort((a, b) =>
+      a.localeCompare(b)
+    );
+
+    const regionOptions = REGION_ORDER.filter((r) => regionCounts[r])
+      .map((r) => `<option value="region:${r}">${r} India (${regionCounts[r]})</option>`)
+      .join("");
+
+    const stateOptions = uniqueStates
+      .map((st) => `<option value="state:${st}">${st}</option>`)
+      .join("");
+
+    els.regionStateFilter.innerHTML = `
+      <option value="all">All Regions &amp; States (${DESTINATIONS.length})</option>
+      <optgroup label="By Region">${regionOptions}</optgroup>
+      <optgroup label="By State / Union Territory">${stateOptions}</optgroup>
+    `;
   }
 
-  // ------------------------------------------------------------------------
-  // 5. Destination Filtering, Telemetry & Rendering
-  // ------------------------------------------------------------------------
   function getFilteredDestinations() {
     const query = state.searchQuery.trim().toLowerCase();
 
     const filtered = DESTINATIONS.filter((dest) => {
       if (state.category !== "all" && dest.category !== state.category) {
         return false;
+      }
+
+      if (state.regionOrState !== "all") {
+        const [kind, val] = state.regionOrState.split(":");
+        if (kind === "region" && dest.region !== val) return false;
+        if (kind === "state" && dest.state !== val) return false;
       }
 
       const crowdMeta = getCrowdMeta(dest.crowdPercent);
@@ -1038,6 +548,7 @@
         const haystack = [
           dest.name,
           dest.state,
+          dest.region,
           dest.categoryLabel,
           dest.summary,
           dest.ecoHighlight,
@@ -1064,8 +575,10 @@
       case "budget-asc":
         sorted.sort((a, b) => getMinDailyCost(a) - getMinDailyCost(b));
         break;
+      case "name-asc":
+        sorted.sort((a, b) => a.name.localeCompare(b.name));
+        break;
       default:
-        // Smart Pick: rewards high ecoScore + lower crowd
         sorted.sort((a, b) => (b.ecoScore * 20 - b.crowdPercent) - (a.ecoScore * 20 - a.crowdPercent));
     }
 
@@ -1078,7 +591,7 @@
 
     if (lowCrowdPlaces.length > 0) {
       const topQuiet = [...lowCrowdPlaces].sort((a, b) => a.crowdPercent - b.crowdPercent).slice(0, 2);
-      els.telemetryTip.textContent = `${topQuiet.map((d) => d.name).join(" & ")} currently report ≤${Math.max(...topQuiet.map((d) => d.crowdPercent))}% occupancy — ideal for peaceful travel.`;
+      els.telemetryTip.textContent = `${topQuiet.map((d) => d.name).join(" & ")} currently report ≤${Math.max(...topQuiet.map((d) => d.crowdPercent))}% occupancy across ${DESTINATIONS.length} tracked hubs.`;
     } else {
       els.telemetryTip.textContent = "All tracked hubs are moderately busy—try early morning windows before 9:00 AM.";
     }
@@ -1089,6 +602,7 @@
     const hasActiveFilters =
       state.searchQuery.trim() !== "" ||
       state.category !== "all" ||
+      state.regionOrState !== "all" ||
       state.crowdFilter !== "all" ||
       state.sortBy !== "recommended";
 
@@ -1107,11 +621,17 @@
         const crowd = getCrowdMeta(dest.crowdPercent);
         const minDaily = getMinDailyCost(dest);
         const favorited = isFavorite(dest.id);
+        const imgUri = buildScenicImageUri(dest);
 
         return `
           <article class="dest-card" data-id="${dest.id}">
             <div class="dest-visual">
-              ${buildScenicSvg(dest)}
+              <img
+                src="${imgUri}"
+                alt="${dest.name}, ${dest.state} scenic illustration"
+                loading="lazy"
+                onerror="this.style.display='none'"
+              />
               <div class="dest-badges-top">
                 <span class="badge badge-live" title="Simulated real-time crowd occupancy">
                   <span class="badge-dot" style="background:${crowd.dotColor}"></span>
@@ -1121,7 +641,7 @@
                   ${ECO_LEAF_SVG} Eco ${dest.ecoScore.toFixed(1)}/5
                 </span>
               </div>
-              <span class="dest-state-chip">${dest.state} &bull; ${dest.categoryLabel}</span>
+              <span class="dest-state-chip">${dest.state} &bull; ${dest.region}</span>
               <button
                 type="button"
                 class="fav-toggle-btn"
@@ -1143,8 +663,8 @@
               <p class="dest-summary">${dest.summary}</p>
 
               <div class="dest-crowd-row">
-                <span>Quiet window: <strong>${dest.quietWindow}</strong></span>
-                <span class="badge ${crowd.className}">${dest.bestSeason}</span>
+                <span>Best: <strong>${dest.bestSeason}</strong></span>
+                <span class="badge ${crowd.className}">${dest.categoryLabel}</span>
               </div>
 
               <p class="dest-eco-note">${dest.ecoHighlight}</p>
@@ -1169,7 +689,7 @@
     setTimeout(() => els.refreshCrowdBtn.classList.remove("spinning"), 600);
 
     DESTINATIONS.forEach((dest) => {
-      const delta = Math.floor(Math.random() * 11) - 5; // -5% to +5%
+      const delta = Math.floor(Math.random() * 11) - 5;
       dest.crowdPercent = Math.min(92, Math.max(15, dest.crowdPercent + delta));
     });
 
@@ -1180,17 +700,19 @@
     updateTelemetrySummary();
     renderDestinations();
     updateCalculatorOutput();
-    showToast("Live crowd telemetry synced across all 8 destinations.");
+    showToast(`Live crowd telemetry synced across all ${DESTINATIONS.length} destinations.`);
   }
 
   function resetAllFilters() {
     state.searchQuery = "";
     state.category = "all";
+    state.regionOrState = "all";
     state.crowdFilter = "all";
     state.sortBy = "recommended";
 
     els.heroSearchInput.value = "";
     els.clearSearchBtn.hidden = true;
+    els.regionStateFilter.value = "all";
     els.crowdFilter.value = "all";
     els.sortSelect.value = "recommended";
     els.categoryPills.forEach((pill) => {
@@ -1204,10 +726,21 @@
   // 6. Interactive INR Trip & Budget Calculator + Itinerary Generator
   // ------------------------------------------------------------------------
   function populateCalculatorDestinations() {
-    els.calcDest.innerHTML = DESTINATIONS.map(
-      (dest) => `<option value="${dest.id}">${dest.name}, ${dest.state} (Eco ${dest.ecoScore}/5)</option>`
-    ).join("");
-    els.calcDest.value = "jaipur";
+    els.calcDest.innerHTML = REGION_ORDER.map((region) => {
+      const groupItems = DESTINATIONS.filter((d) => d.region === region);
+      if (groupItems.length === 0) return "";
+      const options = groupItems
+        .map(
+          (dest) =>
+            `<option value="${dest.id}">${dest.name}, ${dest.state} (Eco ${dest.ecoScore.toFixed(1)}/5)</option>`
+        )
+        .join("");
+      return `<optgroup label="${region} India">${options}</optgroup>`;
+    }).join("");
+
+    if (DESTINATIONS.some((d) => d.id === "jaipur")) {
+      els.calcDest.value = "jaipur";
+    }
   }
 
   function getSelectedTier() {
@@ -1282,6 +815,8 @@
   }
 
   function updateCalculatorOutput() {
+    if (DESTINATIONS.length === 0) return;
+
     const destId = els.calcDest.value;
     const dest = DESTINATIONS.find((d) => d.id === destId) || DESTINATIONS[0];
     const days = Number(els.calcDays.value);
@@ -1295,8 +830,6 @@
 
     const rates = dest.tierRates[tier];
 
-    // Realistic Indian sharing dynamics:
-    // Room stays typically scale by rooms needed (ceil(travelers/2)) in comfort/luxury, per-bed in backpacker
     const stayFactor = tier === "backpacker" ? travelers : Math.ceil(travelers / 2) * 1.15;
     const transitSharingFactor = useEcoTransit ? Math.max(1, travelers * 0.65) : Math.ceil(travelers / 3) * 1.1;
 
@@ -1315,7 +848,7 @@
       luxury: "Heritage Luxury"
     };
 
-    els.summaryDestTag.textContent = `${dest.name} • ${days} Days • ${travelers} ${travelers === 1 ? "Guest" : "Guests"}`;
+    els.summaryDestTag.textContent = `${dest.name} (${dest.region}) • ${days} Days • ${travelers} ${travelers === 1 ? "Guest" : "Guests"}`;
     els.totalBudgetDisplay.textContent = formatINR(grandTotal);
     els.perPersonDisplay.textContent = `${formatINR(perPerson)} per person • ${tierNames[tier]} tier`;
 
@@ -1383,7 +916,6 @@
       )
       .join("");
 
-    // Prepare snapshot for Save Trip (localStorage) and plain-text export
     currentCalculatedPlan = {
       destId: dest.id,
       destName: dest.name,
@@ -1400,7 +932,7 @@
 
     lastGeneratedPlanText = [
       `YatraPulse India — Smart Itinerary`,
-      `Destination: ${dest.name}, ${dest.state}`,
+      `Destination: ${dest.name}, ${dest.state} (${dest.region} India)`,
       `Duration: ${days} Days | Travelers: ${travelers} | Tier: ${tierNames[tier]}`,
       `Estimated Total: ${formatINR(grandTotal)} (${formatINR(perPerson)} per person)`,
       `Breakdown: Stay ${formatINR(stayTotal)}, Food ${formatINR(foodTotal)}, Transport ${formatINR(transitTotal)}, Activities ${formatINR(activityTotal)}`,
@@ -1442,8 +974,17 @@
 
     const crowd = getCrowdMeta(dest.crowdPercent);
     const hours = ["6 AM", "9 AM", "12 PM", "3 PM", "6 PM", "9 PM"];
-    const weather = WEATHER_BY_ID[dest.id];
-    let selectedSeasonKey = "peak";
+    const weather = dest.weather || {
+      humidity: "55%",
+      terrain: dest.state,
+      seasons: {
+        peak: { label: `Peak (${dest.bestSeason})`, minC: 15, maxC: 28, cond: "Pleasant", note: "Ideal sightseeing window." }
+      }
+    };
+
+    const seasonKeys = Object.keys(weather.seasons);
+    let selectedSeasonKey = seasonKeys[0] || "peak";
+
     const comfortDaily =
       dest.tierRates.comfort.stay +
       dest.tierRates.comfort.food +
@@ -1459,7 +1000,7 @@
     const favorited = isFavorite(dest.id);
 
     els.modalBody.innerHTML = `
-      <span class="eyebrow">${dest.state} &bull; ${dest.categoryLabel}</span>
+      <span class="eyebrow">${dest.state} &bull; ${dest.region} India &bull; ${dest.categoryLabel}</span>
       <div class="modal-header-actions">
         <h2 id="modal-title">${dest.name} Smart Insights</h2>
         <button
@@ -1660,12 +1201,10 @@
   // 8. Event Wiring & Initialization
   // ------------------------------------------------------------------------
   function bindEvents() {
-    // Theme toggle
     els.themeToggle.addEventListener("click", () => {
       applyTheme(state.theme === "dark" ? "light" : "dark");
     });
 
-    // Mobile drawer
     els.mobileMenuBtn.addEventListener("click", () => {
       const isOpen = els.mobileMenuBtn.getAttribute("aria-expanded") === "true";
       setMobileMenu(!isOpen);
@@ -1712,13 +1251,14 @@
         state.searchQuery = term;
         els.clearSearchBtn.hidden = false;
         state.category = "all";
+        state.regionOrState = "all";
+        els.regionStateFilter.value = "all";
         els.categoryPills.forEach((p) => p.classList.toggle("active", p.dataset.category === "all"));
         renderDestinations();
         document.getElementById("destinations").scrollIntoView({ behavior: "smooth" });
       });
     });
 
-    // Telemetry refresh
     els.refreshCrowdBtn.addEventListener("click", simulateLiveCrowdFeed);
 
     // Filter controls
@@ -1728,6 +1268,11 @@
         els.categoryPills.forEach((p) => p.classList.toggle("active", p === pill));
         renderDestinations();
       });
+    });
+
+    els.regionStateFilter.addEventListener("change", () => {
+      state.regionOrState = els.regionStateFilter.value;
+      renderDestinations();
     });
 
     els.crowdFilter.addEventListener("change", () => {
@@ -1743,7 +1288,7 @@
     els.resetFiltersBtn.addEventListener("click", resetAllFilters);
     els.emptyResetBtn.addEventListener("click", resetAllFilters);
 
-    // Destination card actions (event delegation)
+    // Destination card actions
     els.destinationsGrid.addEventListener("click", (e) => {
       const favBtn = e.target.closest("[data-fav-dest]");
       if (favBtn) {
@@ -1868,6 +1413,7 @@
   function init() {
     initTheme();
     loadSavedData();
+    populateRegionStateFilter();
     populateCalculatorDestinations();
     updateTelemetrySummary();
     renderDestinations();

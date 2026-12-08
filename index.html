@@ -141,9 +141,9 @@
               <input
                 id="hero-search-input"
                 type="search"
-                placeholder="Search Rishikesh, Jaipur, Munnar, Leh, beaches, heritage..."
+                placeholder="Search by city or state (e.g., Agra, Kerala, Ladakh, Goa, Meghalaya)..."
                 autocomplete="off"
-                aria-label="Search Indian destinations by name, state, or vibe"
+                aria-label="Search Indian destinations by city, state, region, or vibe"
               />
               <button
                 id="clear-search-btn"
@@ -161,11 +161,12 @@
           <!-- Quick Pick Destination Chips -->
           <div class="quick-chips" aria-label="Popular destination shortcuts">
             <span class="quick-label">Trending now:</span>
-            <button type="button" class="chip-btn" data-quick-search="Rishikesh">Rishikesh</button>
+            <button type="button" class="chip-btn" data-quick-search="Agra">Taj Mahal</button>
             <button type="button" class="chip-btn" data-quick-search="Jaipur">Jaipur</button>
+            <button type="button" class="chip-btn" data-quick-search="Goa">Goa</button>
             <button type="button" class="chip-btn" data-quick-search="Munnar">Munnar</button>
-            <button type="button" class="chip-btn" data-quick-search="Leh">Leh</button>
-            <button type="button" class="chip-btn" data-quick-search="Hampi">Hampi</button>
+            <button type="button" class="chip-btn" data-quick-search="Leh-Ladakh">Leh-Ladakh</button>
+            <button type="button" class="chip-btn" data-quick-search="Cherrapunji">Cherrapunji</button>
           </div>
         </div>
 
@@ -214,25 +215,34 @@
       <div class="container">
         <div class="section-header">
           <div>
-            <span class="eyebrow">Curated Smart Destinations</span>
-            <h2>Explore by Vibe, Crowd Level &amp; Eco-Rating</h2>
+            <span class="eyebrow">51 Smart Destinations Across All 6 Regions</span>
+            <h2>Explore India by Region, Category &amp; Eco-Rating</h2>
           </div>
           <p class="section-desc">
-            Every destination tracks estimated live footfall density and local sustainability practices—from solar-powered Ladakh homestays to plastic-free Himalayan riverbanks.
+            Every destination tracks estimated live footfall density, best visiting season, and local sustainability practices—from solar-powered Ladakh homestays to Khasi living root bridges.
           </p>
         </div>
 
         <!-- Filter & Sort Bar -->
         <div class="filter-toolbar" aria-label="Filter destinations">
-          <div class="filter-pills" role="group" aria-label="Filter by region or category">
-            <button type="button" class="filter-pill active" data-category="all">All India</button>
-            <button type="button" class="filter-pill" data-category="himalayas">Himalayas</button>
+          <div class="filter-pills" role="group" aria-label="Filter by category">
+            <button type="button" class="filter-pill active" data-category="all">All</button>
             <button type="button" class="filter-pill" data-category="heritage">Heritage</button>
-            <button type="button" class="filter-pill" data-category="hills">Hills &amp; Tea</button>
-            <button type="button" class="filter-pill" data-category="coast">Coast &amp; Wildlife</button>
+            <button type="button" class="filter-pill" data-category="hills">Hill Stations</button>
+            <button type="button" class="filter-pill" data-category="spiritual">Spiritual</button>
+            <button type="button" class="filter-pill" data-category="beaches">Beaches</button>
+            <button type="button" class="filter-pill" data-category="wildlife">Wildlife</button>
+            <button type="button" class="filter-pill" data-category="adventure">Adventure</button>
           </div>
 
           <div class="filter-controls">
+            <label class="select-wrap">
+              <span class="sr-only">Filter by state or region</span>
+              <select id="region-state-filter" aria-label="Filter by state or region">
+                <option value="all">All Regions &amp; States</option>
+              </select>
+            </label>
+
             <label class="select-wrap">
               <span class="sr-only">Filter by crowd density</span>
               <select id="crowd-filter" aria-label="Filter by crowd density">
@@ -250,13 +260,14 @@
                 <option value="eco-desc">Highest Eco-Rating</option>
                 <option value="crowd-asc">Lowest Crowd First</option>
                 <option value="budget-asc">Most Budget-Friendly</option>
+                <option value="name-asc">Name (A–Z)</option>
               </select>
             </label>
           </div>
         </div>
 
         <div class="results-meta" aria-live="polite">
-          <span id="results-count">Showing 8 smart destinations</span>
+          <span id="results-count">Showing 51 smart destinations</span>
           <button id="reset-filters-btn" type="button" class="link-btn" hidden>Reset all filters</button>
         </div>
 
@@ -526,6 +537,7 @@
     </div>
   </footer>
 
+  <script src="destinations.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
