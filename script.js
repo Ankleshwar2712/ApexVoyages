@@ -462,7 +462,8 @@
           : null;
 
       applyLocationDisplay(label, ipCoords, manual ? `Approximate location (IP): ${label}` : "");
-    } catch {
+    } catch (err) {
+      console.warn("IP location lookup failed:", err && err.message ? err.message : err);
       setLocationFallback(manual ? "Location lookup unavailable—choose a city manually." : "");
     }
   }
@@ -475,6 +476,7 @@
     }
 
     if (!navigator.geolocation) {
+      console.warn("Geolocation error (code 0): navigator.geolocation is unavailable in this browser.");
       fallbackToIpLocation(manual);
       return;
     }
@@ -500,16 +502,18 @@
             return;
           }
           applyLocationDisplay(label, { lat, lon }, manual ? `Location detected: ${label}` : "");
-        } catch {
+        } catch (err) {
+          console.warn("Reverse geocoding failed:", err && err.message ? err.message : err);
           setLocationFallback(manual ? "Offline or geocoding unavailable—distances updated." : "");
         }
       },
-      () => {
+      (error) => {
+        console.warn(`Geolocation error (code ${error.code}): ${error.message}`);
         fallbackToIpLocation(manual);
       },
       {
         enableHighAccuracy: false,
-        timeout: 5000,
+        timeout: 8000,
         maximumAge: 300000
       }
     );
@@ -1720,6 +1724,9 @@
     els.locationPill.addEventListener("click", () => {
       const isOpen = !els.locationPopover.hidden;
       setLocationPopover(!isOpen);
+      if (!isOpen) {
+        requestUserLocation({ manual: true });
+      }
     });
 
     els.autoDetectLocationBtn.addEventListener("click", () => {
