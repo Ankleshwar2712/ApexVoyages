@@ -73,7 +73,8 @@
     userCoords: null,
     userLocationLabel: "",
     calcOriginOverride: false,
-    currentUser: null
+    currentUser: null,
+    resultsVisible: false
   };
 
   const els = {
@@ -90,6 +91,8 @@
     manualCitySelect: document.getElementById("manual-city-select"),
     mobileMenuBtn: document.getElementById("mobile-menu-btn"),
     mobileDrawer: document.getElementById("mobile-drawer"),
+    heroSection: document.getElementById("hero-section"),
+    destinationsSection: document.getElementById("destinations"),
     heroSearchForm: document.getElementById("hero-search-form"),
     heroSearchInput: document.getElementById("hero-search-input"),
     clearSearchBtn: document.getElementById("clear-search-btn"),
@@ -103,9 +106,11 @@
     crowdFilter: document.getElementById("crowd-filter"),
     sortSelect: document.getElementById("sort-select"),
     sortNearestOption: document.getElementById("sort-nearest-option"),
+    resultsHeading: document.getElementById("results-heading"),
     resultsCount: document.getElementById("results-count"),
-    resetFiltersBtn: document.getElementById("reset-filters-btn"),
+    backToHomeBtn: document.getElementById("back-to-home-btn"),
     emptyResetBtn: document.getElementById("empty-reset-btn"),
+    emptyHomeBtn: document.getElementById("empty-home-btn"),
     destinationsGrid: document.getElementById("destinations-grid"),
     emptyState: document.getElementById("empty-state"),
 
@@ -1187,24 +1192,49 @@
   }
 
   function renderDestinations() {
-    const items = getFilteredDestinations();
-    const hasActiveFilters =
-      state.searchQuery.trim() !== "" ||
-      state.category !== "all" ||
-      state.regionOrState !== "all" ||
-      state.crowdFilter !== "all" ||
-      state.sortBy !== "recommended";
+    if (!state.resultsVisible) {
+      els.heroSection.classList.add("hero-minimal");
+      els.destinationsSection.hidden = true;
+      els.destinationsGrid.hidden = true;
+      els.emptyState.hidden = true;
+      els.destinationsGrid.innerHTML = "";
+      return;
+    }
 
-    els.resetFiltersBtn.hidden = !hasActiveFilters;
+    els.heroSection.classList.remove("hero-minimal");
+    els.destinationsSection.hidden = false;
+
+    const items = getFilteredDestinations();
+    const categoryNames = {
+      all: "All Categories",
+      heritage: "Heritage",
+      hills: "Hill Stations",
+      spiritual: "Spiritual",
+      beaches: "Beaches",
+      wildlife: "Wildlife",
+      adventure: "Adventure"
+    };
+
+    const headingParts = [];
+    if (state.searchQuery.trim()) {
+      headingParts.push(`"${state.searchQuery.trim()}"`);
+    } else if (state.category !== "all") {
+      headingParts.push(categoryNames[state.category] || "Filtered");
+    } else {
+      headingParts.push("All India");
+    }
+    els.resultsHeading.textContent = `${headingParts.join(" • ")} Destinations`;
     els.resultsCount.textContent = `Showing ${items.length} of ${DESTINATIONS.length} smart destinations`;
 
     if (items.length === 0) {
       els.destinationsGrid.innerHTML = "";
+      els.destinationsGrid.hidden = true;
       els.emptyState.hidden = false;
       return;
     }
 
     els.emptyState.hidden = true;
+    els.destinationsGrid.hidden = false;
     els.destinationsGrid.innerHTML = items
       .map((dest) => {
         const crowd = getCrowdMeta(dest.crowdPercent);
@@ -1299,12 +1329,21 @@
     showToast(`Live crowd telemetry synced across all ${DESTINATIONS.length} destinations.`);
   }
 
+  function revealResults(options = {}) {
+    state.resultsVisible = true;
+    renderDestinations();
+    if (options.scroll && els.destinationsSection) {
+      els.destinationsSection.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
   function resetAllFilters() {
     state.searchQuery = "";
     state.category = "all";
     state.regionOrState = "all";
     state.crowdFilter = "all";
     state.sortBy = "recommended";
+    state.resultsVisible = true;
 
     els.heroSearchInput.value = "";
     els.clearSearchBtn.hidden = true;
@@ -1316,6 +1355,27 @@
     });
 
     renderDestinations();
+  }
+
+  function resetToHomeView() {
+    state.searchQuery = "";
+    state.category = "all";
+    state.regionOrState = "all";
+    state.crowdFilter = "all";
+    state.sortBy = "recommended";
+    state.resultsVisible = false;
+
+    els.heroSearchInput.value = "";
+    els.clearSearchBtn.hidden = true;
+    els.regionStateFilter.value = "all";
+    els.crowdFilter.value = "all";
+    els.sortSelect.value = "recommended";
+    els.categoryPills.forEach((pill) => {
+      pill.classList.remove("active");
+    });
+
+    renderDestinations();
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   // ------------------------------------------------------------------------
@@ -1791,6 +1851,21 @@
 
     const favorited = isFavorite(dest.id);
 
+    // Sync calculator with clicked destination so distance-based INR trip calculation updates live
+    if (els.calcDest && els.calcDest.value !== dest.id) {
+      els.calcDest.value = dest.id;
+      updateCalculatorOutput();
+    }
+
+    const origin = getSelectedOrigin();
+    const routeInfo =
+      typeof dest.lat === "number" && typeof dest.lon === "number"
+        ? calcRouteDistanceKm(origin.lat, origin.lon, dest.lat, dest.lon, 1.22)
+        : null;
+    const distanceBadgeHtml = routeInfo
+      ? `<span class="badge badge-live">${PIN_SVG} ${routeInfo.routeKm.toLocaleString("en-IN")} km from ${origin.shortName}</span>`
+      : "";
+
     els.modalBody.innerHTML = `
       <span class="eyebrow">${dest.state} &bull; ${dest.region} India &bull; ${dest.categoryLabel}</span>
       <div class="modal-header-actions">
@@ -1810,6 +1885,7 @@
         <span class="badge ${crowd.className}">${crowd.label} (${dest.crowdPercent}%)</span>
         <span class="badge badge-eco">${ECO_LEAF_SVG} Eco Rating ${dest.ecoScore.toFixed(1)}/5</span>
         <span class="badge badge-live">Best Season: ${dest.bestSeason}</span>
+        ${distanceBadgeHtml}
       </div>
 
       <p style="color:var(--text-secondary);margin-bottom:8px;">${dest.summary}</p>
@@ -2044,11 +2120,29 @@
       }
     });
 
-    // Hero Search
+    // Navbar "Destinations" links reveal all 51 cards cleanly
+    document.querySelectorAll('a[href="#destinations"]').forEach((link) => {
+      link.addEventListener("click", (e) => {
+        e.preventDefault();
+        if (!state.resultsVisible) {
+          state.category = "all";
+          els.categoryPills.forEach((p) => p.classList.toggle("active", p.dataset.category === "all"));
+          revealResults({ scroll: true });
+        } else {
+          els.destinationsSection.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    });
+
+    // Hero Search (reveals matching destination cards as soon as user interacts)
     els.heroSearchInput.addEventListener("input", () => {
       state.searchQuery = els.heroSearchInput.value;
       els.clearSearchBtn.hidden = state.searchQuery.length === 0;
-      renderDestinations();
+      if (state.searchQuery.trim().length > 0) {
+        revealResults({ scroll: false });
+      } else if (state.resultsVisible) {
+        renderDestinations();
+      }
     });
 
     els.clearSearchBtn.addEventListener("click", () => {
@@ -2062,8 +2156,10 @@
     els.heroSearchForm.addEventListener("submit", (e) => {
       e.preventDefault();
       state.searchQuery = els.heroSearchInput.value;
-      renderDestinations();
-      document.getElementById("destinations").scrollIntoView({ behavior: "smooth" });
+      if (state.category === "all") {
+        els.categoryPills.forEach((p) => p.classList.toggle("active", p.dataset.category === "all"));
+      }
+      revealResults({ scroll: true });
     });
 
     els.quickChips.forEach((chip) => {
@@ -2076,8 +2172,7 @@
         state.regionOrState = "all";
         els.regionStateFilter.value = "all";
         els.categoryPills.forEach((p) => p.classList.toggle("active", p.dataset.category === "all"));
-        renderDestinations();
-        document.getElementById("destinations").scrollIntoView({ behavior: "smooth" });
+        revealResults({ scroll: true });
       });
     });
 
@@ -2088,27 +2183,28 @@
       pill.addEventListener("click", () => {
         state.category = pill.dataset.category;
         els.categoryPills.forEach((p) => p.classList.toggle("active", p === pill));
-        renderDestinations();
+        revealResults({ scroll: true });
       });
     });
 
     els.regionStateFilter.addEventListener("change", () => {
       state.regionOrState = els.regionStateFilter.value;
-      renderDestinations();
+      revealResults({ scroll: false });
     });
 
     els.crowdFilter.addEventListener("change", () => {
       state.crowdFilter = els.crowdFilter.value;
-      renderDestinations();
+      revealResults({ scroll: false });
     });
 
     els.sortSelect.addEventListener("change", () => {
       state.sortBy = els.sortSelect.value;
-      renderDestinations();
+      revealResults({ scroll: false });
     });
 
-    els.resetFiltersBtn.addEventListener("click", resetAllFilters);
+    els.backToHomeBtn.addEventListener("click", resetToHomeView);
     els.emptyResetBtn.addEventListener("click", resetAllFilters);
+    els.emptyHomeBtn.addEventListener("click", resetToHomeView);
 
     // Destination card actions
     els.destinationsGrid.addEventListener("click", (e) => {
@@ -2125,6 +2221,14 @@
       const insightBtn = e.target.closest("[data-insight-dest]");
       if (insightBtn) {
         openInsightsModal(insightBtn.dataset.insightDest);
+        return;
+      }
+      const cardVisualOrTitle = e.target.closest(".dest-visual, .dest-title-row h3");
+      if (cardVisualOrTitle) {
+        const card = cardVisualOrTitle.closest(".dest-card");
+        if (card && card.dataset.id) {
+          openInsightsModal(card.dataset.id);
+        }
       }
     });
 

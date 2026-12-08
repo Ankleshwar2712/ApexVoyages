@@ -210,19 +210,19 @@
       </div>
     </div>
 
-    <!-- Hero Section with Destination Search Bar -->
-    <section class="hero">
+    <!-- Hero Section with Minimal Search-First Experience -->
+    <section class="hero hero-minimal" id="hero-section">
       <div class="hero-backdrop" aria-hidden="true">
         <div class="hero-glow hero-glow-1"></div>
         <div class="hero-glow hero-glow-2"></div>
         <div class="hero-grid-pattern"></div>
       </div>
 
-      <div class="container hero-layout">
+      <div class="container hero-layout hero-centered">
         <div class="hero-content">
           <div class="hero-pill">
             <span class="pulse-dot" aria-hidden="true"></span>
-            <span>ApexVoyages &bull; Live Indian Crowd &amp; Eco-Tourism Telemetry</span>
+            <span>ApexVoyages &bull; Smart &amp; Sustainable India Explorer</span>
           </div>
 
           <h1 class="hero-title">
@@ -230,7 +230,7 @@
           </h1>
 
           <p class="hero-subtitle">
-            Discover real-time footfall density, verified sustainability scores, and custom day-wise itineraries priced transparently in Indian Rupees (&#8377;).
+            Search 51 curated Indian destinations for live crowd levels, eco-ratings, and distance-based INR (&#8377;) trip budgets.
           </p>
 
           <!-- Destination Search Form -->
@@ -260,7 +260,7 @@
             <button type="submit" class="btn btn-primary search-submit">Explore Places</button>
           </form>
 
-          <!-- Quick Pick Destination Chips -->
+          <!-- Quick Pick Trending Now Pills -->
           <div class="quick-chips" aria-label="Popular destination shortcuts">
             <span class="quick-label">Trending now:</span>
             <button type="button" class="chip-btn" data-quick-search="Agra">Taj Mahal</button>
@@ -270,71 +270,53 @@
             <button type="button" class="chip-btn" data-quick-search="Leh-Ladakh">Leh-Ladakh</button>
             <button type="button" class="chip-btn" data-quick-search="Cherrapunji">Cherrapunji</button>
           </div>
-        </div>
 
-        <!-- Hero Live Telemetry Summary Card -->
-        <aside class="hero-telemetry" aria-label="Smart Tourism Snapshot">
-          <div class="telemetry-header">
-            <span class="telemetry-title">ApexVoyages Smart Index</span>
+          <!-- Compact Category Pills (Always visible on Home View) -->
+          <div class="hero-categories" aria-label="Browse by category">
+            <span class="quick-label">Categories:</span>
+            <div class="filter-pills" role="group" aria-label="Filter by category">
+              <button type="button" class="filter-pill" data-category="all">All</button>
+              <button type="button" class="filter-pill" data-category="heritage">Heritage</button>
+              <button type="button" class="filter-pill" data-category="hills">Hill Stations</button>
+              <button type="button" class="filter-pill" data-category="spiritual">Spiritual</button>
+              <button type="button" class="filter-pill" data-category="beaches">Beaches</button>
+              <button type="button" class="filter-pill" data-category="wildlife">Wildlife</button>
+              <button type="button" class="filter-pill" data-category="adventure">Adventure</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Destinations & Live Crowd / Eco Section (Hidden until Search or Filter interaction) -->
+    <section id="destinations" class="section destinations-section" hidden>
+      <div class="container">
+        <div class="results-top-bar">
+          <div>
+            <span class="eyebrow" id="results-eyebrow">Search &amp; Filter Results</span>
+            <h2 id="results-heading">Matching Destinations</h2>
+            <p class="results-count-line" id="results-count" aria-live="polite">Showing 51 smart destinations</p>
+          </div>
+
+          <div class="results-top-actions">
             <button id="refresh-crowd-btn" type="button" class="refresh-btn" title="Simulate live sensor update">
               <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <polyline points="23 4 23 10 17 10"></polyline>
                 <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
               </svg>
-              <span>Sync Feed</span>
+              <span>Sync Feed (<span id="metric-last-sync">Live</span>)</span>
+            </button>
+            <button id="back-to-home-btn" type="button" class="btn btn-secondary btn-sm">
+              &larr; Clear / Back to Home
             </button>
           </div>
-
-          <div class="telemetry-metrics">
-            <div class="metric-tile">
-              <span class="metric-value" id="metric-low-crowd">4</span>
-              <span class="metric-label">Low-Crowd Escapes Right Now</span>
-            </div>
-            <div class="metric-tile">
-              <span class="metric-value">4.6&#9733;</span>
-              <span class="metric-label">Avg. Eco-Certified Score</span>
-            </div>
-            <div class="metric-tile">
-              <span class="metric-value">&#8377;1,800+</span>
-              <span class="metric-label">Daily Smart Budget Floor</span>
-            </div>
-            <div class="metric-tile">
-              <span class="metric-value" id="metric-last-sync">Just now</span>
-              <span class="metric-label">Sensor Telemetry Sync</span>
-            </div>
-          </div>
-
-          <div class="telemetry-alert">
-            <span class="badge badge-low">Quiet Window</span>
-            <p id="telemetry-tip">Munnar &amp; Hampi currently report &lt;35% zone occupancy — ideal for calm mornings.</p>
-          </div>
-        </aside>
-      </div>
-    </section>
-
-    <!-- Destinations & Live Crowd / Eco Section -->
-    <section id="destinations" class="section destinations-section">
-      <div class="container">
-        <div class="section-header">
-          <div>
-            <span class="eyebrow">51 Smart Destinations Across All 6 Regions</span>
-            <h2>Explore India by Region, Category &amp; Eco-Rating</h2>
-          </div>
-          <p class="section-desc">
-            Every destination tracks estimated live footfall density, best visiting season, and local sustainability practices—from solar-powered Ladakh homestays to Khasi living root bridges.
-          </p>
         </div>
 
-        <!-- Filter & Sort Bar -->
-        <div class="filter-toolbar" aria-label="Filter destinations">
-          <div class="filter-pills" role="group" aria-label="Filter by category">
-            <button type="button" class="filter-pill active" data-category="all">All</button>
-            <button type="button" class="filter-pill" data-category="heritage">Heritage</button>
-            <button type="button" class="filter-pill" data-category="hills">Hill Stations</button>
-            <button type="button" class="filter-pill" data-category="spiritual">Spiritual</button>
-            <button type="button" class="filter-pill" data-category="beaches">Beaches</button>
-            <button type="button" class="filter-pill" data-category="wildlife">Wildlife</button>
-            <button type="button" class="filter-pill" data-category="adventure">Adventure</button>
+        <!-- Secondary Region, Crowd & Sort Toolbar -->
+        <div class="filter-toolbar" aria-label="Refine matching destinations">
+          <div class="telemetry-inline-summary">
+            <span class="badge badge-low"><strong id="metric-low-crowd">0</strong> Low-Crowd Spots</span>
+            <span class="telemetry-inline-tip" id="telemetry-tip"></span>
           </div>
 
           <div class="filter-controls">
@@ -369,20 +351,18 @@
           </div>
         </div>
 
-        <div class="results-meta" aria-live="polite">
-          <span id="results-count">Showing 51 smart destinations</span>
-          <button id="reset-filters-btn" type="button" class="link-btn" hidden>Reset all filters</button>
-        </div>
-
-        <!-- Destination Cards Grid -->
-        <div id="destinations-grid" class="destinations-grid">
+        <!-- Destination Cards Grid (display: none until revealed) -->
+        <div id="destinations-grid" class="destinations-grid" hidden>
           <!-- Rendered dynamically by script.js -->
         </div>
 
         <div id="empty-state" class="empty-state" hidden>
           <h3>No matching destinations found</h3>
-          <p>Try clearing your search query or switching crowd/category filters.</p>
-          <button id="empty-reset-btn" type="button" class="btn btn-secondary">Show All Destinations</button>
+          <p>Try another city/state search or reset filters back to the home view.</p>
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+            <button id="empty-reset-btn" type="button" class="btn btn-primary">Show All 51 Destinations</button>
+            <button id="empty-home-btn" type="button" class="btn btn-secondary">Clear / Back to Home</button>
+          </div>
         </div>
       </div>
     </section>

@@ -665,6 +665,53 @@ p {
   align-items: center;
 }
 
+.hero-minimal {
+  min-height: calc(100vh - var(--header-height));
+  display: flex;
+  align-items: center;
+  padding: 44px 0 56px;
+}
+
+.hero:not(.hero-minimal) {
+  padding: 34px 0 30px;
+}
+
+.hero-centered {
+  display: block;
+  max-width: 800px;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.hero-centered .hero-subtitle {
+  margin-inline: auto;
+}
+
+.hero-centered .hero-search {
+  margin-inline: auto;
+}
+
+.hero-centered .quick-chips {
+  justify-content: center;
+}
+
+.hero-categories {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  margin-top: 16px;
+}
+
+.hero-categories .filter-pills {
+  justify-content: center;
+}
+
+.hero-categories .filter-pill {
+  padding: 6px 13px;
+  font-size: 0.82rem;
+}
+
 .hero-pill {
   display: inline-flex;
   align-items: center;
@@ -938,6 +985,66 @@ p {
   box-shadow: var(--shadow-sm);
 }
 
+/* Destinations Results Panel (hidden until search/filter interaction) */
+.destinations-section[hidden],
+.destinations-grid[hidden] {
+  display: none !important;
+}
+
+.destinations-section:not([hidden]) {
+  animation: revealFadeUp 0.28s ease-out;
+}
+
+@keyframes revealFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.results-top-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.results-top-bar h2 {
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
+}
+
+.results-count-line {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  margin-top: 4px;
+}
+
+.results-top-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.telemetry-inline-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.telemetry-inline-tip {
+  max-width: 44ch;
+}
+
 /* Filter Toolbar */
 .filter-toolbar {
   display: flex;
@@ -1031,6 +1138,11 @@ p {
   height: 170px;
   overflow: hidden;
   background: var(--bg-subtle);
+  cursor: pointer;
+}
+
+.dest-title-row h3 {
+  cursor: pointer;
 }
 
 .dest-visual img,
