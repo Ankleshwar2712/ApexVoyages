@@ -1,5 +1,5 @@
 /* ==========================================================================
-   ApexVoyages — Comprehensive 51-Destination Smart Tourism Database
+   TripTrap — Comprehensive 51-Destination Smart Tourism Database
    Covers: North, South, East, West, Central & Northeast India
    ========================================================================== */
 

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   ApexVoyages — Interactive Smart Tourism Application (Pure JS)
+   TripTrap — Interactive Smart Tourism Application (Pure JS)
    Reads destination dataset from destinations.js (window.INDIA_DESTINATIONS)
    ========================================================================== */
 
@@ -770,7 +770,7 @@
     } catch (err) {
       console.error("Firebase initialization error:", err);
       firebaseInitErrorMessage =
-        "Google Sign-In is unavailable because Firebase failed to load. You can continue using ApexVoyages in Guest mode.";
+        "Google Sign-In is unavailable because Firebase failed to load. You can continue using TripTrap in Guest mode.";
       showFirebaseFallbackAlert(firebaseInitErrorMessage);
     }
   }
@@ -852,7 +852,7 @@
     if (!firebaseAuthClient) {
       const msg =
         firebaseInitErrorMessage ||
-        "Firebase failed to load. You can continue using ApexVoyages in Guest mode.";
+        "Firebase failed to load. You can continue using TripTrap in Guest mode.";
       showFirebaseFallbackAlert(msg);
       if (fromWelcome) {
         els.welcomeAuthStatus.textContent = msg;
@@ -1982,7 +1982,7 @@
     };
 
     lastGeneratedPlanText = [
-      `ApexVoyages — Smart India Itinerary`,
+      `TripTrap — Smart India Itinerary`,
       `Route: ${origin.shortName} → ${dest.name}, ${dest.state} (${routeKm.toLocaleString("en-IN")} km via ${modeNames[travelMode]})`,
       `Duration: ${days} Days | Travelers: ${travelers} | Tier: ${tierNames[tier]}`,
       `Grand Total: ${formatINR(grandTotal)} (${formatINR(perPerson)} per person)`,
