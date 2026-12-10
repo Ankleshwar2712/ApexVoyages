@@ -1,11 +1,11 @@
-# ApexVoyages — Smart & Sustainable India Tourism Planner
+# TripTap — Smart & Sustainable India Tourism Planner
 
-**ApexVoyages** is a responsive, zero-dependency Smart Tourism web application for India built with pure HTML, CSS, and JavaScript so it works directly on **GitHub Pages** or any static web server without build tools.
+**TripTap** is a responsive, zero-dependency Smart Tourism web application for India built with pure HTML, CSS, and JavaScript so it works directly on **GitHub Pages** or any static web server without build tools.
 
 ## Key Features
 
 - **51 Curated Destinations Across Every Region of India**: Covers North & Himalayas, South, West, Central, East, and Northeast India inside `destinations.js`, featuring bespoke inline SVG scenic cards with zero external broken-image risk.
-- **Live Crowd Telemetry & Eco-Ratings**: Simulated real-time occupancy badges (`Low Crowd`, `Moderate`, `High Crowd`), quiet visiting windows, sustainability scores out of `5.0`, and an interactive **Sync Feed** snapshot (`ApexVoyages Smart Index`).
+- **Live Crowd Telemetry & Eco-Ratings**: Simulated real-time occupancy badges (`Low Crowd`, `Moderate`, `High Crowd`), quiet visiting windows, sustainability scores out of `5.0`, and an interactive **Sync Feed** snapshot (`TripTap Smart Index`).
 - **Multi-Dimensional Discovery**: Live search bar by city, state, or vibe, **Category** pills (`All`, `Heritage`, `Hill Stations`, `Spiritual`, `Beaches`, `Wildlife`, `Adventure`), **State / Region** dropdown (`#region-state-filter`), crowd-level filter, and multi-option sorting.
 - **View Smart Insights Modal**: Interactive **Weather Outlook** (`°C / °F` toggle + seasonal climate tabs), **INR (`₹`) Currency Converter** (`USD`, `EUR`, `GBP`, `JPY`, `AUD` + tier presets), hourly crowd pattern chart, and responsible travel tips.
 - **Interactive INR (`₹`) Trip & Budget Calculator**: Computes itemized Stay, Food, Local Transport, and Experiences estimates in Indian Rupees based on destination, duration (`2–10` days), guests (`1–8`), budget tier (`Backpacker`, `Smart Comfort`, `Heritage Luxury`), and eco-transit / off-peak toggles, generating a custom day-wise itinerary with copy & print support.
@@ -34,4 +34,4 @@ Smart_tourism_web/
    ```
    Then open `http://localhost:8765` in your browser.
 
-> **Geolocation Permission Note**: Modern browsers only allow `navigator.geolocation` on `https://` URLs (such as GitHub Pages) or `localhost`. When opened there, Chrome or Safari prompts `"Allow ApexVoyages to know your location?"` — choosing **Allow** displays your `City, State` and per-card `km` distances; choosing **Block** keeps the clickable **Detect Location** fallback.
+> **Geolocation Permission Note**: Modern browsers only allow `navigator.geolocation` on `https://` URLs (such as GitHub Pages) or `localhost`. When opened there, Chrome or Safari prompts `"Allow TripTap to know your location?"` — choosing **Allow** displays your `City, State` and per-card `km` distances; choosing **Block** keeps the clickable **Detect Location** fallback.

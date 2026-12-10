@@ -3,32 +3,28 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TripTrap — Smart &amp; Sustainable India Tourism Planner</title>
-  <meta name="description" content="TripTrap helps you explore 51+ Indian destinations smartly with live crowd-density insights, eco-ratings, weather/currency tools, and an interactive INR trip &amp; budget itinerary planner." />
+  <title>TripTap — Smart &amp; Sustainable India Tourism Planner</title>
+  <meta name="description" content="TripTap helps you explore 51+ Indian destinations smartly with live crowd-density insights, eco-ratings, weather/currency tools, and an interactive INR trip &amp; budget itinerary planner." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=3" />
 </head>
-<body>
+<body id="top">
   <!-- Skip Link for Accessibility -->
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
   <!-- Header & Mobile-Friendly Navigation -->
-  <header class="site-header" id="top">
+  <header class="site-header">
     <div class="container nav-container">
       <div class="nav-brand-group">
-        <a href="#top" class="brand" aria-label="TripTrap Home">
-          <span class="brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 32 32" width="28" height="28" fill="none">
-              <circle cx="16" cy="16" r="14" stroke="currentColor" stroke-width="2.2" />
-              <path d="M16 6L20 15L16 26L12 15L16 6Z" fill="currentColor" opacity="0.9" />
-              <circle cx="16" cy="15" r="2.3" fill="var(--bg-surface)" />
-            </svg>
-          </span>
-          <span class="brand-text">
-            <strong>TripTrap</strong>
-          </span>
+        <a href="#top" class="brand" aria-label="TripTap Home">
+          <img
+            src="assets/triptap-logo.png"
+            alt="TripTap"
+            height="36"
+            class="brand-logo"
+          />
         </a>
 
         <div class="location-wrap" id="location-wrap">
@@ -221,7 +217,7 @@
         <div class="hero-content">
           <div class="hero-pill">
             <span class="pulse-dot" aria-hidden="true"></span>
-            <span>TripTrap &bull; Smart Intercity Route &amp; Trip Planner</span>
+            <span>TripTap &bull; Smart Intercity Route &amp; Trip Planner</span>
           </div>
 
           <h1 class="hero-title">
@@ -820,7 +816,7 @@
       <div class="container">
         <div class="section-header">
           <div>
-            <span class="eyebrow">How TripTrap Works</span>
+            <span class="eyebrow">How TripTap Works</span>
             <h2>Designed for Responsible Exploration Across India</h2>
           </div>
         </div>
@@ -904,7 +900,7 @@
       <button id="welcome-close-btn" class="modal-close" type="button" aria-label="Dismiss welcome modal">&times;</button>
       <div class="welcome-badge">
         <span class="pulse-dot" aria-hidden="true"></span>
-        <span>Welcome to TripTrap</span>
+        <span>Welcome to TripTap</span>
       </div>
       <h2 id="welcome-modal-title">Plan smarter, greener journeys across India</h2>
       <p class="welcome-desc">
@@ -946,9 +942,16 @@
 
   <footer class="site-footer">
     <div class="container footer-layout">
-      <div>
-        <strong>TripTrap</strong>
-        <p>&copy; 2026 TripTrap. Pure HTML, CSS &amp; JavaScript Smart Tourism India platform built for effortless GitHub Pages hosting.</p>
+      <div class="footer-brand-block">
+        <a href="#top" class="footer-brand-link" aria-label="TripTap Home">
+          <img
+            src="assets/triptap-logo.png"
+            alt="TripTap"
+            height="32"
+            class="footer-logo"
+          />
+        </a>
+        <p>&copy; 2026 TripTap. Pure HTML, CSS &amp; JavaScript Smart Tourism India platform built for effortless GitHub Pages hosting.</p>
       </div>
       <div class="footer-links">
         <a href="#destinations">Destinations</a>

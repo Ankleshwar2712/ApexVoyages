@@ -1,5 +1,5 @@
 /* ==========================================================================
-   TripTrap — Stylesheet (Light & Dark Themes, Responsive, Print-Ready)
+   TripTap — Stylesheet (Light & Dark Themes, Responsive, Print-Ready)
    ========================================================================== */
 
 :root {
@@ -274,14 +274,15 @@ p {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px;
 }
 
 .nav-brand-group {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   min-width: 0;
+  flex-shrink: 0;
 }
 
 .brand {
@@ -303,7 +304,7 @@ p {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  max-width: 195px;
+  max-width: 165px;
   padding: 6px 11px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border-subtle);
@@ -419,32 +420,29 @@ p {
   font-weight: 600;
 }
 
-.brand-mark {
-  color: var(--accent-primary);
-  display: inline-flex;
+.brand-logo {
+  height: 36px;
+  width: auto;
+  object-fit: contain;
+  display: block;
 }
 
-.brand-text {
-  display: inline-flex;
-  align-items: center;
-  line-height: 1;
-}
-
-.brand-text strong {
-  font-size: 1.18rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+[data-theme="dark"] .brand-logo,
+[data-theme="dark"] .footer-logo {
+  background: rgba(248, 250, 252, 0.94);
+  padding: 4px 10px;
+  border-radius: 10px;
 }
 
 .desktop-nav {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 14px;
   flex-shrink: 0;
 }
 
 .nav-link {
-  font-size: 0.94rem;
+  font-size: 0.9rem;
   font-weight: 600;
   color: var(--text-secondary);
   white-space: nowrap;
@@ -452,6 +450,7 @@ p {
 }
 
 .nav-cta {
+  display: none;
   white-space: nowrap;
 }
 
@@ -3143,7 +3142,7 @@ input[type="range"] {
 /* Footer */
 .site-footer {
   border-top: 1px solid var(--border-subtle);
-  padding: 28px 0 38px;
+  padding: 28px 0 92px;
   color: var(--text-secondary);
   font-size: 0.88rem;
 }
@@ -3154,6 +3153,25 @@ input[type="range"] {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+}
+
+.footer-brand-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.footer-brand-link {
+  display: inline-flex;
+  align-items: center;
+}
+
+.footer-logo {
+  height: 32px;
+  width: auto;
+  object-fit: contain;
+  display: block;
 }
 
 .footer-links {
@@ -3182,13 +3200,7 @@ input[type="range"] {
   }
 }
 
-@media (max-width: 1340px) {
-  .nav-cta {
-    display: none;
-  }
-}
-
-@media (max-width: 1040px) {
+@media (max-width: 1180px) {
   .desktop-nav {
     display: none;
   }
@@ -3214,6 +3226,10 @@ input[type="range"] {
     order: 1;
   }
 
+  .brand-logo {
+    height: 30px;
+  }
+
   .location-wrap {
     order: 2;
     flex: 1;
@@ -3222,7 +3238,7 @@ input[type="range"] {
   }
 
   .location-pill {
-    max-width: 175px;
+    max-width: 155px;
     padding: 5px 10px;
     font-size: 0.75rem;
   }
