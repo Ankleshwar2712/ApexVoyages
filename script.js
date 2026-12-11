@@ -23,7 +23,7 @@
   };
 
   const STORAGE_KEYS = {
-    theme: "apexvoyages-theme",
+    theme: "triptap-accenture-theme",
     favorites: "apexvoyages-favorites",
     itineraries: "apexvoyages-itineraries",
     location: "apexvoyages-location",
@@ -398,8 +398,7 @@
   // ------------------------------------------------------------------------
   function initTheme() {
     const savedTheme = localStorage.getItem(STORAGE_KEYS.theme);
-    const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-    applyTheme(savedTheme || (prefersDark ? "dark" : "light"));
+    applyTheme(savedTheme === "light" ? "light" : "dark");
   }
 
   function applyTheme(theme) {
@@ -777,7 +776,7 @@
 
   function buildAvatarFallback(name) {
     const initial = ((name || "T").trim()[0] || "T").toUpperCase();
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="20" fill="#d45b27"/><text x="20" y="26" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="18" font-weight="700">${initial}</text></svg>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="20" fill="#A100FF"/><text x="20" y="26" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="18" font-weight="700">${initial}</text></svg>`;
     return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
   }
 
