@@ -22,13 +22,20 @@
     AUD: { symbol: "A$", rate: 0.0182, name: "Australian Dollar" }
   };
 
+  const SUPPORT_EMAIL = "ankleshwar.130@gmail.com";
+
   const STORAGE_KEYS = {
     theme: "triptap-accenture-theme",
     favorites: "apexvoyages-favorites",
     itineraries: "apexvoyages-itineraries",
     location: "apexvoyages-location",
-    welcomeSeen: "apexvoyages-welcome-seen"
+    welcomeSeen: "apexvoyages-welcome-seen",
+    helpChat: "triptap-help-chat-v1",
+    helpClientId: "triptap-chat-client-id"
   };
+
+  const helpBroadcastChannel =
+    typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("triptap-help-chat") : null;
 
   const STARTING_HUBS = [
     { label: "New Delhi, Delhi", lat: 28.6139, lon: 77.2090 },
@@ -77,7 +84,13 @@
     customOriginHub: null,
     bookingFromEdited: false,
     currentUser: null,
-    resultsVisible: false
+    resultsVisible: false,
+    helpOwnerAvailable: false,
+    helpOwnerDeskOpen: false,
+    helpMessages: [],
+    chatStorageMode: "local",
+    activeOwnerThreadId: "",
+    ownerThreads: []
   };
 
   const els = {
@@ -222,6 +235,32 @@
     welcomeGoogleBtn: document.getElementById("welcome-google-btn"),
     welcomeGuestBtn: document.getElementById("welcome-guest-btn"),
     welcomeAuthStatus: document.getElementById("welcome-auth-status"),
+
+    // Help & Support Chat
+    helpCompactCard: document.getElementById("help-compact-card"),
+    helpExpandBtn: document.getElementById("help-expand-btn"),
+    helpExpandedPanel: document.getElementById("help-expanded-panel"),
+    helpBackBtn: document.getElementById("help-back-btn"),
+    supportEmailLink: document.getElementById("support-email-link"),
+    copySupportEmailBtn: document.getElementById("copy-support-email-btn"),
+    helpAvailabilityBadge: document.getElementById("help-availability-badge"),
+    helpAvailabilityText: document.getElementById("help-availability-text"),
+    helpPendingSummary: document.getElementById("help-pending-summary"),
+    helpOwnerToggleBtn: document.getElementById("help-owner-toggle-btn"),
+    helpOwnerPanel: document.getElementById("help-owner-panel"),
+    ownerAvailabilityBtn: document.getElementById("owner-availability-btn"),
+    ownerPendingCount: document.getElementById("owner-pending-count"),
+    helpStorageStatus: document.getElementById("help-storage-status"),
+    ownerThreadRow: document.getElementById("owner-thread-row"),
+    ownerThreadSelect: document.getElementById("owner-thread-select"),
+    ownerClearChatBtn: document.getElementById("owner-clear-chat-btn"),
+    helpOwnerReplyForm: document.getElementById("help-owner-reply-form"),
+    ownerReplyInput: document.getElementById("owner-reply-input"),
+    helpChatStatusPill: document.getElementById("help-chat-status-pill"),
+    helpChatMessages: document.getElementById("help-chat-messages"),
+    helpChatForm: document.getElementById("help-chat-form"),
+    helpSenderInput: document.getElementById("help-sender-input"),
+    helpMessageInput: document.getElementById("help-message-input"),
 
     // Modal & Toast
     modalBackdrop: document.getElementById("insight-modal"),
@@ -744,6 +783,14 @@
       const provider = new GoogleAuthProvider();
       provider.setCustomParameters({ prompt: "select_account" });
 
+      // Initialize Cloud Firestore for persistent cross-device support chat
+      try {
+        const firestoreMod = await import("https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js");
+        initFirestoreHelpChat(app, firestoreMod);
+      } catch (fsErr) {
+        console.warn("Firestore SDK unavailable, keeping local support queue:", fsErr);
+      }
+
       onAuthStateChanged(auth, (user) => {
         updateAuthUI(user);
       });
@@ -804,8 +851,21 @@
       state.currentUser = {
         uid: user.uid,
         displayName,
+        email: (user.email || "").trim(),
         photoURL: avatarSrc
       };
+
+      if (els.helpSenderInput && !els.helpSenderInput.value.trim()) {
+        els.helpSenderInput.value = user.email ? `${displayName} (${user.email})` : displayName;
+      }
+
+      if ((user.email || "").toLowerCase() === SUPPORT_EMAIL) {
+        state.helpOwnerDeskOpen = true;
+      }
+      if (firebaseChatClient) {
+        firebaseChatClient.refreshSubscriptions();
+      }
+      renderHelpChat();
 
       els.googleLoginBtn.hidden = true;
       els.navUserChip.hidden = false;
@@ -836,6 +896,9 @@
       els.mobileSigninBtn.hidden = false;
       els.mobileUserChip.hidden = true;
       els.savedScopeLabel.textContent = "Guest Storage";
+      if (firebaseChatClient) {
+        firebaseChatClient.refreshSubscriptions();
+      }
     }
 
     loadSavedData();
@@ -2608,6 +2671,31 @@
       backBtns: [els.itineraryBackTopBtn, els.itineraryBackBottomBtn]
     });
 
+    bindCollapsiblePanel({
+      compactCard: els.helpCompactCard,
+      expandBtn: els.helpExpandBtn,
+      expandedPanel: els.helpExpandedPanel,
+      backBtns: [els.helpBackBtn]
+    });
+
+    if (els.supportEmailLink) {
+      els.supportEmailLink.addEventListener("click", (e) => {
+        e.stopPropagation();
+      });
+    }
+
+    document.querySelectorAll('a[href="#help-contact"]').forEach((link) => {
+      link.addEventListener("click", (e) => {
+        e.preventDefault();
+        setMobileMenu(false);
+        setSectionExpanded(els.helpCompactCard, els.helpExpandedPanel, true);
+        const helpEl = document.getElementById("help-contact");
+        if (helpEl) {
+          helpEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    });
+
     // Save, Copy & Print itinerary
     async function copyGeneratedPlan() {
       try {
@@ -2628,6 +2716,168 @@
 
     els.printItineraryBtn.addEventListener("click", () => {
       window.print();
+    });
+
+    // Direct Help, Email Copy & On-Website Chat
+    if (els.copySupportEmailBtn) {
+      els.copySupportEmailBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(SUPPORT_EMAIL);
+          showToast(`Copied ${SUPPORT_EMAIL} to clipboard!`);
+        } catch {
+          showToast(`Email: ${SUPPORT_EMAIL}`);
+        }
+      });
+    }
+
+    if (els.helpOwnerToggleBtn) {
+      els.helpOwnerToggleBtn.addEventListener("click", () => {
+        state.helpOwnerDeskOpen = !state.helpOwnerDeskOpen;
+        if (firebaseChatClient) {
+          firebaseChatClient.refreshSubscriptions();
+        }
+        renderHelpChat();
+      });
+    }
+
+    if (els.ownerThreadSelect) {
+      els.ownerThreadSelect.addEventListener("change", () => {
+        state.activeOwnerThreadId = els.ownerThreadSelect.value;
+        if (firebaseChatClient) {
+          firebaseChatClient.subscribeActiveThread(state.activeOwnerThreadId);
+        }
+      });
+    }
+
+    if (els.ownerAvailabilityBtn) {
+      els.ownerAvailabilityBtn.addEventListener("click", async () => {
+        const nextAvail = !state.helpOwnerAvailable;
+        state.helpOwnerAvailable = nextAvail;
+        persistHelpChatState({ broadcast: true });
+        renderHelpChat();
+        if (firebaseChatClient && state.chatStorageMode === "firestore") {
+          await firebaseChatClient.setAvailability(nextAvail);
+        }
+        showToast(
+          nextAvail
+            ? "Support status set to Available Now."
+            : "Support status set to Away (new messages marked Pending)."
+        );
+      });
+    }
+
+    if (els.ownerClearChatBtn) {
+      els.ownerClearChatBtn.addEventListener("click", async () => {
+        state.helpMessages = [buildDefaultHelpGreeting()];
+        persistHelpChatState({ broadcast: true });
+        renderHelpChat();
+        if (firebaseChatClient && state.chatStorageMode === "firestore") {
+          await firebaseChatClient.clearThread(getTargetChatThreadId());
+        }
+        showToast("Help chat thread reset.");
+      });
+    }
+
+    if (els.helpChatForm) {
+      els.helpChatForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const messageText = (els.helpMessageInput ? els.helpMessageInput.value : "").trim();
+        if (!messageText) {
+          showToast("Please type a message before sending.");
+          if (els.helpMessageInput) els.helpMessageInput.focus();
+          return;
+        }
+
+        const senderVal =
+          (els.helpSenderInput ? els.helpSenderInput.value : "").trim() ||
+          (state.currentUser ? state.currentUser.displayName : "Traveler");
+
+        if (els.helpMessageInput) {
+          els.helpMessageInput.value = "";
+        }
+
+        if (firebaseChatClient && state.chatStorageMode === "firestore") {
+          const savedCloud = await firebaseChatClient.sendVisitorMessage({
+            threadId: getActiveVisitorThreadId(),
+            sender: senderVal,
+            email: state.currentUser ? state.currentUser.email || "" : "",
+            text: messageText
+          });
+          if (!savedCloud) {
+            state.helpMessages.push({
+              id: `msg-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+              role: "visitor",
+              sender: senderVal,
+              text: messageText,
+              createdAt: new Date().toISOString(),
+              status: "pending"
+            });
+            persistHelpChatState({ broadcast: true });
+            renderHelpChat({ scrollToBottom: true });
+          }
+        } else {
+          state.helpMessages.push({
+            id: `msg-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            role: "visitor",
+            sender: senderVal,
+            text: messageText,
+            createdAt: new Date().toISOString(),
+            status: "pending"
+          });
+          persistHelpChatState({ broadcast: true });
+          renderHelpChat({ scrollToBottom: true });
+        }
+
+        showToast(
+          state.helpOwnerAvailable
+            ? "Message sent directly to Ankleshwar — waiting for reply."
+            : "Message marked Pending — Ankleshwar will reply here when available."
+        );
+      });
+    }
+
+    if (els.helpOwnerReplyForm) {
+      els.helpOwnerReplyForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const replyText = (els.ownerReplyInput ? els.ownerReplyInput.value : "").trim();
+        if (!replyText) {
+          showToast("Please enter a reply first.");
+          if (els.ownerReplyInput) els.ownerReplyInput.focus();
+          return;
+        }
+
+        if (els.ownerReplyInput) {
+          els.ownerReplyInput.value = "";
+        }
+
+        if (firebaseChatClient && state.chatStorageMode === "firestore") {
+          const repliedCloud = await firebaseChatClient.sendOwnerReply({
+            threadId: getTargetChatThreadId(),
+            text: replyText
+          });
+          if (!repliedCloud) {
+            applyLocalOwnerReply(replyText);
+          }
+        } else {
+          applyLocalOwnerReply(replyText);
+        }
+
+        showToast("Reply posted directly in chat — pending messages resolved.");
+      });
+    }
+
+    if (helpBroadcastChannel) {
+      helpBroadcastChannel.addEventListener("message", () => {
+        loadHelpChatState();
+        renderHelpChat({ scrollToBottom: true });
+      });
+    }
+
+    window.addEventListener("storage", (e) => {
+      if (e.key === STORAGE_KEYS.helpChat) {
+        loadHelpChatState();
+        renderHelpChat({ scrollToBottom: true });
+      }
     });
 
     // Saved Trips Drawer
@@ -2934,9 +3184,450 @@
     }
   }
 
+  function escapeHtml(value) {
+    return String(value ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function buildDefaultHelpGreeting() {
+    return {
+      id: "msg-welcome",
+      role: "owner",
+      sender: "Ankleshwar",
+      text: `Hi! Ask anything about TripTap routes, fares, or INR plans. If I am available I will reply directly here; otherwise your message stays Pending until I return (${SUPPORT_EMAIL}).`,
+      createdAt: new Date().toISOString(),
+      status: "replied"
+    };
+  }
+
+  function loadHelpChatState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEYS.helpChat);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          state.helpOwnerAvailable = Boolean(parsed.ownerAvailable);
+          state.helpMessages =
+            Array.isArray(parsed.messages) && parsed.messages.length > 0
+              ? parsed.messages
+              : [buildDefaultHelpGreeting()];
+          return;
+        }
+      }
+    } catch {
+      // Fall back to fresh default chat state
+    }
+    state.helpOwnerAvailable = false;
+    state.helpMessages = [buildDefaultHelpGreeting()];
+  }
+
+  function persistHelpChatState({ broadcast = false } = {}) {
+    try {
+      localStorage.setItem(
+        STORAGE_KEYS.helpChat,
+        JSON.stringify({
+          ownerAvailable: state.helpOwnerAvailable,
+          messages: state.helpMessages
+        })
+      );
+      if (broadcast && helpBroadcastChannel) {
+        helpBroadcastChannel.postMessage({ type: "help-sync", ts: Date.now() });
+      }
+    } catch {
+      // Ignore storage quota errors
+    }
+  }
+
+  function formatHelpTimestamp(isoStr) {
+    const dt = isoStr ? new Date(isoStr) : null;
+    if (!dt || Number.isNaN(dt.getTime())) return "Just now";
+    return dt.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+  }
+
+  let firebaseChatClient = null;
+
+  function getOrCreateGuestChatId() {
+    try {
+      const existing = localStorage.getItem(STORAGE_KEYS.helpClientId);
+      if (existing && existing.trim()) return existing.trim();
+      const created = `guest_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+      localStorage.setItem(STORAGE_KEYS.helpClientId, created);
+      return created;
+    } catch {
+      return `guest_session_${Date.now().toString(36)}`;
+    }
+  }
+
+  function getActiveVisitorThreadId() {
+    if (
+      state.currentUser &&
+      state.currentUser.uid &&
+      (state.currentUser.email || "").toLowerCase() !== SUPPORT_EMAIL
+    ) {
+      return `user_${state.currentUser.uid}`;
+    }
+    return getOrCreateGuestChatId();
+  }
+
+  function getTargetChatThreadId() {
+    if (state.helpOwnerDeskOpen && state.activeOwnerThreadId) {
+      return state.activeOwnerThreadId;
+    }
+    return getActiveVisitorThreadId();
+  }
+
+  function applyLocalOwnerReply(replyText) {
+    state.helpMessages = state.helpMessages.map((msg) =>
+      msg.role === "visitor" && msg.status === "pending"
+        ? { ...msg, status: "replied" }
+        : msg
+    );
+    state.helpMessages.push({
+      id: `reply-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      role: "owner",
+      sender: "Ankleshwar",
+      text: replyText,
+      createdAt: new Date().toISOString(),
+      status: "replied"
+    });
+    persistHelpChatState({ broadcast: true });
+    renderHelpChat({ scrollToBottom: true });
+  }
+
+  function initFirestoreHelpChat(app, firestoreMod) {
+    const {
+      getFirestore,
+      doc,
+      collection,
+      addDoc,
+      setDoc,
+      getDocs,
+      query,
+      orderBy,
+      where,
+      onSnapshot,
+      writeBatch,
+      increment
+    } = firestoreMod;
+
+    const db = getFirestore(app);
+    let unsubStatus = null;
+    let unsubMessages = null;
+    let unsubOwnerThreads = null;
+    let subscribedThreadId = "";
+
+    function fallbackToLocal(reason) {
+      state.chatStorageMode = "local";
+      if (reason) {
+        console.info("Help chat using local backup:", reason);
+      }
+      loadHelpChatState();
+      renderHelpChat();
+    }
+
+    function subscribeStatus() {
+      if (unsubStatus) unsubStatus();
+      const statusRef = doc(db, "supportConfig", "status");
+      unsubStatus = onSnapshot(
+        statusRef,
+        (snap) => {
+          state.chatStorageMode = "firestore";
+          if (snap.exists()) {
+            const data = snap.data();
+            state.helpOwnerAvailable = Boolean(data.available);
+          }
+          renderHelpChat();
+        },
+        (err) => {
+          fallbackToLocal(err && err.code ? err.code : "status-listener-error");
+        }
+      );
+    }
+
+    function subscribeActiveThread(threadId) {
+      const targetId = threadId || getActiveVisitorThreadId();
+      if (subscribedThreadId === targetId && unsubMessages) return;
+      if (unsubMessages) {
+        unsubMessages();
+        unsubMessages = null;
+      }
+      subscribedThreadId = targetId;
+
+      const msgsRef = collection(db, "supportThreads", targetId, "messages");
+      const q = query(msgsRef, orderBy("createdAtMs", "asc"));
+      unsubMessages = onSnapshot(
+        q,
+        (snapshot) => {
+          state.chatStorageMode = "firestore";
+          const cloudMsgs = snapshot.docs.map((d) => {
+            const data = d.data();
+            return {
+              id: d.id,
+              role: data.role === "owner" ? "owner" : "visitor",
+              sender: data.sender || (data.role === "owner" ? "Ankleshwar" : "Traveler"),
+              text: data.text || "",
+              createdAt: data.createdAtMs ? new Date(data.createdAtMs).toISOString() : new Date().toISOString(),
+              status: data.status === "replied" ? "replied" : "pending"
+            };
+          });
+          state.helpMessages = cloudMsgs.length > 0 ? cloudMsgs : [buildDefaultHelpGreeting()];
+          renderHelpChat({ scrollToBottom: true });
+        },
+        (err) => {
+          fallbackToLocal(err && err.code ? err.code : "thread-listener-error");
+        }
+      );
+    }
+
+    function subscribeOwnerThreads() {
+      const isSignedOwner = (state.currentUser?.email || "").toLowerCase() === SUPPORT_EMAIL;
+      if (!isSignedOwner) {
+        if (unsubOwnerThreads) {
+          unsubOwnerThreads();
+          unsubOwnerThreads = null;
+        }
+        state.ownerThreads = [];
+        return;
+      }
+      if (unsubOwnerThreads) return;
+
+      const threadsQuery = query(collection(db, "supportThreads"), orderBy("lastMessageAtMs", "desc"));
+      unsubOwnerThreads = onSnapshot(
+        threadsQuery,
+        (snapshot) => {
+          state.ownerThreads = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+          if (!state.activeOwnerThreadId || !state.ownerThreads.some((t) => t.id === state.activeOwnerThreadId)) {
+            const firstPending = state.ownerThreads.find((t) => (t.pendingCount || 0) > 0);
+            state.activeOwnerThreadId = (firstPending || state.ownerThreads[0] || {}).id || "";
+          }
+          if (state.activeOwnerThreadId) {
+            subscribeActiveThread(state.activeOwnerThreadId);
+          }
+          renderHelpChat();
+        },
+        (err) => {
+          console.info("Owner thread inbox requires Firestore owner rules:", err && err.code ? err.code : err);
+        }
+      );
+    }
+
+    async function sendVisitorMessage({ threadId, sender, email, text }) {
+      try {
+        const now = Date.now();
+        const threadRef = doc(db, "supportThreads", threadId);
+        await setDoc(
+          threadRef,
+          {
+            threadId,
+            visitorName: sender,
+            visitorEmail: email,
+            pendingCount: increment(1),
+            lastMessage: text,
+            lastMessageAtMs: now
+          },
+          { merge: true }
+        );
+        await addDoc(collection(db, "supportThreads", threadId, "messages"), {
+          role: "visitor",
+          sender,
+          text,
+          status: "pending",
+          createdAtMs: now
+        });
+        return true;
+      } catch (err) {
+        fallbackToLocal(err && err.code ? err.code : "send-visitor-error");
+        return false;
+      }
+    }
+
+    async function sendOwnerReply({ threadId, text }) {
+      try {
+        const now = Date.now();
+        const msgsRef = collection(db, "supportThreads", threadId, "messages");
+        const pendingSnap = await getDocs(query(msgsRef, where("status", "==", "pending")));
+        const batch = writeBatch(db);
+        pendingSnap.forEach((msgDoc) => {
+          batch.update(msgDoc.ref, { status: "replied" });
+        });
+        const newReplyRef = doc(msgsRef);
+        batch.set(newReplyRef, {
+          role: "owner",
+          sender: "Ankleshwar",
+          text,
+          status: "replied",
+          createdAtMs: now
+        });
+        batch.set(
+          doc(db, "supportThreads", threadId),
+          {
+            pendingCount: 0,
+            lastMessage: text,
+            lastMessageAtMs: now
+          },
+          { merge: true }
+        );
+        await batch.commit();
+        return true;
+      } catch (err) {
+        fallbackToLocal(err && err.code ? err.code : "send-owner-error");
+        return false;
+      }
+    }
+
+    async function setAvailability(available) {
+      try {
+        await setDoc(
+          doc(db, "supportConfig", "status"),
+          {
+            available: Boolean(available),
+            updatedAtMs: Date.now(),
+            updatedBy: SUPPORT_EMAIL
+          },
+          { merge: true }
+        );
+        return true;
+      } catch (err) {
+        fallbackToLocal(err && err.code ? err.code : "availability-error");
+        return false;
+      }
+    }
+
+    async function clearThread(threadId) {
+      try {
+        const msgsRef = collection(db, "supportThreads", threadId, "messages");
+        const snap = await getDocs(msgsRef);
+        const batch = writeBatch(db);
+        snap.forEach((d) => batch.delete(d.ref));
+        batch.set(
+          doc(db, "supportThreads", threadId),
+          { pendingCount: 0, lastMessage: "", lastMessageAtMs: Date.now() },
+          { merge: true }
+        );
+        await batch.commit();
+        return true;
+      } catch (err) {
+        fallbackToLocal(err && err.code ? err.code : "clear-thread-error");
+        return false;
+      }
+    }
+
+    firebaseChatClient = {
+      refreshSubscriptions() {
+        subscribeStatus();
+        subscribeActiveThread(getTargetChatThreadId());
+        subscribeOwnerThreads();
+      },
+      subscribeActiveThread,
+      sendVisitorMessage,
+      sendOwnerReply,
+      setAvailability,
+      clearThread
+    };
+
+    firebaseChatClient.refreshSubscriptions();
+  }
+
+  function renderHelpChat({ scrollToBottom = false } = {}) {
+    const threadPending = state.helpMessages.filter(
+      (msg) => msg.role === "visitor" && msg.status === "pending"
+    ).length;
+    const ownerTotalPending =
+      state.ownerThreads.length > 0
+        ? state.ownerThreads.reduce((sum, t) => sum + (Number(t.pendingCount) || 0), 0)
+        : threadPending;
+    const pendingCount = state.helpOwnerDeskOpen && state.ownerThreads.length > 0 ? ownerTotalPending : threadPending;
+
+    if (els.helpAvailabilityBadge) {
+      els.helpAvailabilityBadge.classList.toggle("is-available", state.helpOwnerAvailable);
+    }
+    if (els.helpAvailabilityText) {
+      els.helpAvailabilityText.textContent = state.helpOwnerAvailable
+        ? "Available Now • Live Replies"
+        : "Away • Replies Marked Pending";
+    }
+    if (els.helpPendingSummary) {
+      els.helpPendingSummary.textContent = `${pendingCount} Pending`;
+    }
+    if (els.helpChatStatusPill) {
+      els.helpChatStatusPill.textContent = state.helpOwnerAvailable
+        ? "Available Now"
+        : "Pending Queue Active";
+    }
+    if (els.helpOwnerPanel) {
+      els.helpOwnerPanel.hidden = !state.helpOwnerDeskOpen;
+    }
+    if (els.helpOwnerToggleBtn) {
+      els.helpOwnerToggleBtn.setAttribute("aria-expanded", String(state.helpOwnerDeskOpen));
+      els.helpOwnerToggleBtn.textContent = state.helpOwnerDeskOpen ? "Close Owner Desk" : "Owner Desk →";
+    }
+    if (els.ownerAvailabilityBtn) {
+      els.ownerAvailabilityBtn.textContent = state.helpOwnerAvailable
+        ? "Switch to Away (Pending)"
+        : "Set Available Now";
+    }
+    if (els.ownerPendingCount) {
+      els.ownerPendingCount.textContent =
+        pendingCount === 1 ? "1 Pending Reply" : `${pendingCount} Pending Replies`;
+    }
+    if (els.helpStorageStatus) {
+      const isCloud = state.chatStorageMode === "firestore";
+      els.helpStorageStatus.classList.toggle("is-cloud", isCloud);
+      els.helpStorageStatus.textContent = isCloud
+        ? "Cloud Sync: Firebase Firestore"
+        : "Local Backup (Enable Firestore Rules)";
+    }
+    if (els.ownerThreadRow && els.ownerThreadSelect) {
+      const showThreads = state.helpOwnerDeskOpen && state.ownerThreads.length > 0;
+      els.ownerThreadRow.hidden = !showThreads;
+      if (showThreads) {
+        els.ownerThreadSelect.innerHTML = state.ownerThreads
+          .map((t) => {
+            const pCount = Number(t.pendingCount) || 0;
+            const statusTag = pCount > 0 ? `${pCount} Pending` : "Replied";
+            const label = `${t.visitorName || "Traveler"} (${statusTag}) — ${(t.lastMessage || "").slice(0, 28)}`;
+            const selected = t.id === state.activeOwnerThreadId ? " selected" : "";
+            return `<option value="${escapeHtml(t.id)}"${selected}>${escapeHtml(label)}</option>`;
+          })
+          .join("");
+      }
+    }
+
+    if (els.helpChatMessages) {
+      els.helpChatMessages.innerHTML = state.helpMessages
+        .map((msg) => {
+          const isVisitor = msg.role === "visitor";
+          const statusBadge = isVisitor
+            ? `<span class="help-msg-badge ${msg.status === "pending" ? "is-pending" : "is-replied"}">${
+                msg.status === "pending" ? "Pending" : "Replied"
+              }</span>`
+            : "";
+          return `
+            <div class="help-msg ${isVisitor ? "help-msg--visitor" : "help-msg--owner"}">
+              <div class="help-msg-meta">
+                <span><strong>${escapeHtml(msg.sender || (isVisitor ? "Traveler" : "Ankleshwar"))}</strong> &bull; ${formatHelpTimestamp(msg.createdAt)}</span>
+                ${statusBadge}
+              </div>
+              <p class="help-msg-text">${escapeHtml(msg.text)}</p>
+            </div>
+          `;
+        })
+        .join("");
+
+      if (scrollToBottom) {
+        els.helpChatMessages.scrollTop = els.helpChatMessages.scrollHeight;
+      }
+    }
+  }
+
   function init() {
     initTheme();
     loadSavedData();
+    loadHelpChatState();
     populateLocationPicker();
     populateRegionStateFilter();
     populateCalculatorOrigins();
@@ -2945,10 +3636,12 @@
     updateTelemetrySummary();
     renderDestinations();
     updateCalculatorOutput();
+    renderHelpChat();
     setSectionExpanded(els.travelModeCompactCard, els.travelModeExpandedPanel, false);
     setSectionExpanded(els.budgetTierCompactCard, els.budgetTierExpandedPanel, false);
     setSectionExpanded(els.budgetCompactCard, els.budgetExpandedPanel, false);
     setSectionExpanded(els.itineraryCompactCard, els.itineraryExpandedPanel, false);
+    setSectionExpanded(els.helpCompactCard, els.helpExpandedPanel, false);
     setPlannerVisibility(false, { scroll: false });
     bindEvents();
     restoreOrDetectLocation();

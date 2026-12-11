@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=6" />
+  <link rel="stylesheet" href="style.css?v=10" />
 </head>
 <body id="top">
   <!-- Skip Link for Accessibility -->
@@ -161,17 +161,14 @@
       </div>
     </div>
 
-    <!-- Slim Deep-Purple Sub-Header Highlight Strip -->
-    <div class="sub-header-strip" aria-label="TripTap quick navigation highlights">
+    <!-- Slim Deep-Purple Sub-Header Strip -->
+    <div class="sub-header-strip" aria-label="TripTap quick navigation links">
       <div class="container sub-header-inner">
-        <span class="sub-header-badge">
-          <span class="sub-header-dot" aria-hidden="true"></span>
-          <span>INDIA SMART MOBILITY &bull; INR (&#8377;) LIVE PLANNER</span>
-        </span>
         <div class="sub-header-links">
           <a href="#destinations" class="sub-header-link">Explore 51 Destinations</a>
           <a href="#calculator" class="sub-header-link">Budget &amp; Itinerary</a>
           <a href="#smart-pillars" class="sub-header-link">Crowd &amp; Eco Index</a>
+          <a href="#help-contact" class="sub-header-link">Help &amp; Chat</a>
         </div>
       </div>
     </div>
@@ -863,6 +860,141 @@
         </div>
       </div>
     </section>
+
+    <!-- Compact Help Desk & Direct Support Chat (Collapsed by default) -->
+    <section id="help-contact" class="section help-section help-section--compact">
+      <div class="container">
+        <div class="dark-glass-card help-wrap" id="help-section">
+          <!-- Compact Default Card -->
+          <div
+            id="help-compact-card"
+            class="itinerary-compact-card help-compact-card"
+            role="button"
+            tabindex="0"
+            aria-expanded="false"
+            aria-controls="help-expanded-panel"
+          >
+            <div class="itinerary-compact-info">
+              <div class="itinerary-compact-meta">
+                <span class="help-status-pill" id="help-availability-badge">
+                  <span class="help-status-dot" id="help-availability-dot" aria-hidden="true"></span>
+                  <span id="help-availability-text">Away &bull; Replies Pending</span>
+                </span>
+                <span class="help-pending-pill" id="help-pending-summary">0 Pending</span>
+              </div>
+              <h3>Help Desk &amp; Direct Support Chat</h3>
+              <p class="itinerary-compact-sub">
+                Contact:
+                <a
+                  id="support-email-link"
+                  href="mailto:ankleshwar.130@gmail.com"
+                  class="help-email-inline"
+                >ankleshwar.130@gmail.com</a>
+                &bull; Messages stay <strong>Pending</strong> until Ankleshwar replies here
+              </p>
+            </div>
+            <button id="help-expand-btn" type="button" class="btn btn-primary btn-sm budget-view-btn">
+              Open Chat &rarr;
+            </button>
+          </div>
+
+          <!-- Expanded Simple Support Chat Panel (hidden by default) -->
+          <div id="help-expanded-panel" class="help-expanded-panel" hidden>
+            <div class="itinerary-header help-expanded-header">
+              <div class="itinerary-header-left">
+                <button id="help-back-btn" type="button" class="btn btn-secondary btn-sm itinerary-back-btn">
+                  &larr; Back
+                </button>
+                <div class="help-chat-agent">
+                  <span class="help-agent-avatar" aria-hidden="true">AT</span>
+                  <div>
+                    <h3>Ankleshwar &bull; TripTap Support</h3>
+                    <p class="help-agent-sub">
+                      Direct Email:
+                      <a href="mailto:ankleshwar.130@gmail.com" class="help-email-inline">ankleshwar.130@gmail.com</a>
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="help-expanded-actions">
+                <button id="copy-support-email-btn" type="button" class="btn btn-secondary btn-sm">
+                  Copy Email
+                </button>
+                <span class="help-chat-mode-tag" id="help-chat-status-pill">Pending Queue Active</span>
+                <button
+                  id="help-owner-toggle-btn"
+                  type="button"
+                  class="btn btn-sm route-cta-btn"
+                  aria-expanded="false"
+                  aria-controls="help-owner-panel"
+                >
+                  Owner Desk &rarr;
+                </button>
+              </div>
+            </div>
+
+            <!-- Owner Controls (Hidden unless Owner Desk is toggled or signed in as ankleshwar.130@gmail.com) -->
+            <div id="help-owner-panel" class="help-owner-panel" hidden>
+              <div class="help-owner-controls-top">
+                <button id="owner-availability-btn" type="button" class="btn btn-sm planner-toggle-btn">
+                  Set Available Now
+                </button>
+                <span class="help-owner-pending-label" id="owner-pending-count">0 Pending Replies</span>
+                <span class="help-storage-pill" id="help-storage-status">Sync: Checking Firebase...</span>
+                <button id="owner-clear-chat-btn" type="button" class="link-btn">Clear Thread</button>
+              </div>
+
+              <div class="help-owner-thread-row" id="owner-thread-row" hidden>
+                <label for="owner-thread-select" class="sr-only">Select visitor chat thread</label>
+                <select id="owner-thread-select" class="owner-thread-select"></select>
+              </div>
+
+              <form id="help-owner-reply-form" class="help-owner-reply-form" aria-label="Owner reply box">
+                <input
+                  id="owner-reply-input"
+                  type="text"
+                  placeholder="Write your reply as Ankleshwar to resolve pending messages..."
+                  autocomplete="off"
+                />
+                <button type="submit" class="btn btn-primary btn-sm">Reply Now</button>
+              </form>
+            </div>
+
+            <!-- Live Conversation Messages -->
+            <div id="help-chat-messages" class="help-chat-messages help-chat-messages--compact" aria-live="polite">
+              <!-- Rendered dynamically by script.js -->
+            </div>
+
+            <!-- Visitor Message Composer -->
+            <form id="help-chat-form" class="help-chat-form help-chat-form--compact" aria-label="Send direct help message">
+              <div class="help-chat-compact-inputs">
+                <label for="help-sender-input" class="sr-only">Your Name or Email</label>
+                <input
+                  id="help-sender-input"
+                  type="text"
+                  class="help-sender-compact"
+                  placeholder="Your name / email (optional)"
+                  autocomplete="name"
+                />
+                <label for="help-message-input" class="sr-only">Write your help message</label>
+                <input
+                  id="help-message-input"
+                  type="text"
+                  class="help-msg-compact"
+                  placeholder="Ask anything (marked Pending until Ankleshwar replies)..."
+                  autocomplete="off"
+                  required
+                />
+                <button id="help-send-btn" type="submit" class="btn btn-primary btn-sm help-send-btn">
+                  Send &rarr;
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- Destination Smart Insights Modal -->
@@ -967,16 +1099,23 @@
           />
         </a>
         <p>&copy; 2026 TripTap. Pure HTML, CSS &amp; JavaScript Smart Tourism India platform built for effortless GitHub Pages hosting.</p>
+        <p class="footer-contact-line">
+          Need help? Contact:
+          <a href="mailto:ankleshwar.130@gmail.com" class="footer-email-link">ankleshwar.130@gmail.com</a>
+          &bull;
+          <a href="#help-contact" class="footer-chat-link">Direct Support Chat &rarr;</a>
+        </p>
       </div>
       <div class="footer-links">
         <a href="#destinations">Destinations</a>
         <a href="#calculator">Budget Calculator</a>
+        <a href="#help-contact">Help &amp; Contact</a>
         <a href="#top">Back to top &uarr;</a>
       </div>
     </div>
   </footer>
 
   <script src="destinations.js"></script>
-  <script type="module" src="script.js?v=4"></script>
+  <script type="module" src="script.js?v=9"></script>
 </body>
 </html>
