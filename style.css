@@ -813,7 +813,7 @@ p {
 .hero-title {
   font-size: clamp(2.15rem, 4.3vw, 3.35rem);
   font-weight: 700;
-  margin-bottom: 16px;
+  margin-bottom: 34px;
   color: var(--text-primary);
 }
 
@@ -3727,13 +3727,23 @@ input[type="range"] {
     font-size: 0.76rem;
   }
 
-  .sub-header-links {
-    display: none;
+  .sub-header-inner {
+    min-height: 30px;
+    padding: 6px 0;
+    justify-content: center;
   }
 
-  .sub-header-inner {
-    min-height: 6px;
-    padding: 0;
+  .sub-header-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 12px;
+    width: 100%;
+  }
+
+  .sub-header-link {
+    font-size: 0.74rem;
+    padding: 2px 6px;
   }
 }
 
